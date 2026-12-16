@@ -40,6 +40,24 @@ describe('players not dealt into the hand', () => {
     expect(sent).toEqual(['Alice'])
   })
 
+  it('the payout evaluates only dealt-in hands, from the final board', () => {
+    const { alice, late, players, dealer } = table()
+    alice.setCurrentPrize({ pokerHand: 'royalFlush', prizeRank: 1, cards: [] }) // stale, must be ignored
+    late.setCurrentPrize({ pokerHand: 'royalFlush', prizeRank: 1, cards: [] })
+    const actions = new MatchActions({
+      match: { players, torneoId: 't' },
+      emitter: { emit: () => {} },
+      log: { Template: () => ({ R: () => {} }) },
+      communicator: { msgBuilder: () => {}, getMsg: () => ({}) },
+      dealer,
+      stepChecker: { grantStep: () => {}, checkStep: () => true },
+    })
+    const evals = actions.showdownEvaluations()
+    expect(evals.map((e) => e.name)).toEqual(['Alice'])
+    expect(evals[0].pokerHand).toBe('pairs') // 7-7 on the board, A-Q kickers
+    expect(evals[0].playerCards).toEqual(['Ah', 'Qc'])
+  })
+
   it('setFinalHands gives no hand fields to a player without cards', () => {
     const { late, players, dealer } = table()
     late.setCurrentPrize({ pokerHand: 'pairs', prizeRank: 9, show: ['7h', '7d'], cards: BOARD })

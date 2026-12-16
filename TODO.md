@@ -26,9 +26,11 @@ Done in GAM-001..003, OPS-001..002 (see `docs/specs/INDEX.md`). Still open:
 - [ ] Dead-button rule when a player busts (GAM-002 non-goal).
 - [ ] PIN still travels in the `/play/:gameCode/:secretCode` URL; with OPS-001 it only recovers a
       disconnected seat (rate limited), but it could move out of the URL.
-- [ ] `gameplay.test.js` T0003/T0007 are timing-sensitive under load (failed 2 of 6 full runs on
-      2026-10-16 while the local server and a browser were running); move them to the cursor-based
-      helper in `tests/helpers/tableClient.js`.
+- [ ] `winnerCertificate.js` stores the winner's PIN in plain text (`winnerSecret`) to recompute the
+      verification code; store only a hash/derived code instead (disclosed in the privacy policy).
+- [ ] CSP is report-only (OPS-004): check browser consoles for violations, then enforce it.
+- [ ] Remove `/root/YAYPOKER-backup-20261216-0622` once the 2026-12-16 release is confirmed (it still
+      holds old `webSocket/.env`, `bot/.env`).
 - [ ] Turn length (60 s / 45 s) and a time bank were not changed (GAM-001 non-goal).
 - [ ] `bot/` has no ESLint config (only Prettier); add one so `ship check` can lint it.
 - [ ] Raw `console.log` in `webSocket/dealer.js` (`talkToSocketById`, `talkToAllSockets`) → `logger`.

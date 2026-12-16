@@ -993,9 +993,12 @@ describe('Poker Game Integration Tests', () => {
 
     await alice.waitAction('dealtPrivateCards')
 
-    // Alice llama
-    await alice.waitAction('bettingCore-firstBetting', 5000, (r) =>
-      r.message.data?.displayMsg?.includes('Alice'),
+    // Alice llama (wait for her private turn prompt, not the public
+    // announcement, or she can act early under CPU load)
+    await alice.waitAction(
+      'bettingCore-firstBetting',
+      8000,
+      (r) => r.message.type === 'private',
     )
     alice.send(MOCK_ACTIONS.CALL)
 
@@ -1020,7 +1023,7 @@ describe('Poker Game Integration Tests', () => {
     const bobTurnAfter = await bobReconnect.waitAction(
       'bettingCore-firstBetting',
       8000,
-      (r) => r.message.data?.displayMsg?.includes('Bob'),
+      (r) => r.message.type === 'private',
     )
     expect(bobTurnAfter).toBeDefined()
 
@@ -1149,6 +1152,10 @@ describe('Poker Game Integration Tests', () => {
   it('T0007 - Reconexión restaura botones de acción (Check/Bet/Fold y Fold/Call/Raise)', async () => {
     const gameCode =
       'reconnect-buttons-' + Math.random().toString(36).substring(7)
+    // Turn prompts are also broadcast publicly when it is someone else's
+    // turn: wait for the private one, or a player can act before their turn
+    // and the hand stalls (flaky under CPU load).
+    const myTurn = (r) => r.message.type === 'private'
 
     const alice = createClient(MOCK_PLAYERS.ALICE, gameCode)
     const bob = createClient(MOCK_PLAYERS.BOB, gameCode)
@@ -1181,6 +1188,8 @@ describe('Poker Game Integration Tests', () => {
     // Alice debe tener opciones de Fold/Call/Raise (porque Bob puso 20 y ella 10)
     const preflopTurn = await aliceReconnect1.waitAction(
       'bettingCore-firstBetting',
+      8000,
+      myTurn,
     )
     expect(preflopTurn.message.data.action).toContain('fold')
     expect(preflopTurn.message.data.action).toContain('call')
@@ -1197,6 +1206,7 @@ describe('Poker Game Integration Tests', () => {
     const restoredTurn1 = await aliceReconnect2.waitAction(
       'bettingCore-firstBetting',
       8000,
+      myTurn,
     )
     expect(restoredTurn1.message.data.action).toContain('fold')
     expect(restoredTurn1.message.data.action).toContain('call')
@@ -1204,17 +1214,21 @@ describe('Poker Game Integration Tests', () => {
 
     // Alice hace Call para avanzar al Flop
     aliceReconnect2.send(MOCK_ACTIONS.CALL)
-    await bob.waitAction('bettingCore-firstBetting')
+    await bob.waitAction('bettingCore-firstBetting', 8000, myTurn)
     bob.send(MOCK_ACTIONS.CHECK)
 
     // --- ESCENARIO 3: Botones de Acción (Check/Bet/Fold) ---
     // Flop: Bob es el primero en actuar (SB/BB logic)
     await aliceReconnect2.waitAction('dealerHand-flop')
-    await bob.waitAction('bettingCore-flopBetting')
+    await bob.waitAction('bettingCore-flopBetting', 8000, myTurn)
     bob.send(MOCK_ACTIONS.CHECK)
 
     // Ahora es el turno de Alice, puede hacer Check/Bet/Fold
-    const flopTurn = await aliceReconnect2.waitAction('bettingCore-flopBetting')
+    const flopTurn = await aliceReconnect2.waitAction(
+      'bettingCore-flopBetting',
+      8000,
+      myTurn,
+    )
     expect(flopTurn.message.data.action).toContain('check')
     expect(flopTurn.message.data.action).toContain('bet')
     expect(flopTurn.message.data.action).toContain('fold')
@@ -1230,6 +1244,7 @@ describe('Poker Game Integration Tests', () => {
     const restoredTurn2 = await aliceReconnect3.waitAction(
       'bettingCore-flopBetting',
       8000,
+      myTurn,
     )
     expect(restoredTurn2.message.data.action).toContain('check')
     expect(restoredTurn2.message.data.action).toContain('bet')

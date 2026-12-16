@@ -98,9 +98,9 @@ None for WebSocket messages. HTTP responses gain headers; `X-Powered-By` disappe
 
 | ID | Criterion | Test |
 |---|---|---|
-| AC-01 | No secret file in any build context; `.dockerignore` present | `webSocket/tests/guards/deploy_secrets.test.js` (red today) |
-| AC-02 | Every `process.env` variable read by webSocket/bot is provided by compose | same file (red today: `MAIL_*`) |
-| AC-03 | Policy names every third-party host loaded and does not deny analytics (en/es) | `client/src/tests/guards/thirdPartyDisclosure.test.js` (red today) |
+| AC-01 | No secret file in any build context; `.dockerignore` present | `webSocket/tests/guards/deploy_secrets.test.js` |
+| AC-02 | Every `process.env` variable read by webSocket/bot is provided by compose | same file |
+| AC-03 | Policy names every third-party host loaded and does not deny analytics (en/es) | `client/src/tests/guards/thirdPartyDisclosure.test.js` |
 | AC-04 | Caddyfile serves the R-05 headers and a CSP-Report-Only on both hosts | *new* guard test parsing `Caddyfile` |
 | AC-05 | Express sends no `X-Powered-By` | *new* case in `tests/app.test.js` |
 | AC-06 | Production: no `/app/.env` in the new images; headers present; contact mail and bot spawn work | deploy smoke (manual, recorded in `progress.md`) |
@@ -115,16 +115,16 @@ old behaviour.
 
 ## Evidence (2026-12-16)
 
-- Branch `test/audit-repro`. Decision 3 applied: Bebas Neue, DM Mono and DM Sans (latin, OFL) are
-  served from `client/public/fonts/` via `src/assets/fonts.css`; the felt and carbon-fibre textures from
-  `client/public/textures/`. Google Analytics is now the only third party.
-- Local images built from `webSocket/` and `bot/`: `/app` has no `.env` and no `tests`.
-  `docker compose -f docker-compose-prod.yml config -q` OK (values never printed).
-- `caddy adapt --validate` on the new Caddyfile (caddy:2-alpine): OK. CSP hash = the theme script in
-  `client/index.html`, identical in all 18 prerendered pages.
-- Guards green: `deploy_secrets` (8), `caddy_headers` (12), `thirdPartyDisclosure` (5); `tests/http_headers.test.js` (no X-Powered-By).
-- `node ../harnes/scripts/harness.mjs ship check`: green (webSocket lint `--max-warnings=0` + tests,
-  client lint + tests, bot tests, client build) in 78 s.
-- Privacy policy text (en/es) rewritten: sections 1–5 and date; **to be reviewed by the human before merge**.
-- Not yet: deploy, AC-06 production smoke, decisions 1–2 (rotation, deleting server `.env` copies).
-- Deployed 2026-12-16 as 1c7d935; production smoke recorded in `progress.md`.
+- Implemented in 3b31902, merged as 1c7d935, deployed 2026-12-16 (smoke in `progress.md`).
+- AC-01..03 were red before the fix (audit commit f440baa) and are green since.
+- Decision 3: Bebas Neue, DM Mono and DM Sans (latin, SIL OFL 1.1, license files in
+  `client/public/fonts/`) and both textures are self-hosted; Google Analytics is the only third party.
+- Local images and production containers: no `/app/.env`, no `tests`; `MAIL_*`, `GEMINI_API_KEY`,
+  `DEEPSEEK_API_KEY` set through compose (names checked only).
+- `caddy adapt --validate`: OK. Production serves HSTS, nosniff, X-Frame-Options, Referrer-Policy,
+  Permissions-Policy (microphone=self) and the CSP-Report-Only; no `X-Powered-By`/`Server`.
+- Decision 2 done 2026-12-16: `webSocket/.env` and `bot/.env` deleted from `/root/YAYPOKER` (copies remain
+  in `/root/YAYPOKER-backup-20261216-0622` until that backup is removed). Decision 1 (rotation) is up to
+  the human: mail password, Gemini and DeepSeek keys, then update the server's root `.env`.
+- Privacy policy reviewed by the human; follow-up adds what local storage keeps (nickname, private-table
+  PIN, session tokens, language, theme), the game logs, and every field of the certificate record.
