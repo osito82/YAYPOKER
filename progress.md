@@ -2,6 +2,23 @@
 
 Recent sessions only.
 
+## 2026-12-16 — Audit P0 reproduction tests and regression guards (branch `test/audit-repro`)
+
+- Audit P0 reproduction tests added on branch `test/audit-repro`. They are expected to FAIL until the fixes land; do not merge before GAM-004/OPS-004.
+- `webSocket/tests/audit/`:
+  - `hand_evaluation.audit.test.js`: uses an independent reference evaluator (`referenceEvaluator.js`), self-checked against the 2,598,960 five-card category counts. Wheel A-5 is not detected, so ~0.5% of showdowns pay the wrong winner; all non-wheel deals agree.
+  - `hidden_cards_leak.audit.test.js`: hole cards leak through `Player.toJson().currentPrize` from the flop on, also in fold wins. `currentPrize` is not reset between hands.
+- `webSocket/tests/guards/` (permanent regression guards):
+  - `player_json_contract.test.js`: fixed public field list; no card strings in `toJson`/`censoredPlayersInfo`.
+  - `hidden_cards_fuzz.test.js`: 3-player random hands over WebSocket; no opponent card before runout/showDown.
+  - `deploy_secrets.test.js`: `.dockerignore` present and no secret files in build contexts; every `process.env` var read by the code is provided by `docker-compose-prod.yml`.
+- `client/src/tests/audit/actionBar.audit.test.js`: All-In emits no action in all 4 templates; a short stack cannot go all-in; Sit In disappears with 0 chips and no cards. Sit In on desktop is clickable, so the audit claim was wrong.
+- `client/src/tests/guards/thirdPartyDisclosure.test.js`: every external host loaded must be named in the privacy policy (en/es); the policy must not deny analytics while GA loads.
+- User decision: no consent banner for now.
+- Production check 2026-12-16 (read-only, file names only): the running `yaypoker-websocket` and `yaypoker-bot` images contain `/app/.env`. `MAIL_*` reach the container only through that baked file, so adding `.dockerignore` requires `env_file`/`environment` in `docker-compose-prod.yml` at the same time. Secrets in those images should be rotated if the images ever left the server.
+- Note: the existing client test "allows Raise when it is an All-in situation" in `client/src/tests/components/actionBar.test.js` asserts the buggy behaviour. Replace it with the fix.
+- Heavy simulations were sized down because CPU contention made the timing-sensitive `gameplay.test.js` flaky when everything runs in parallel.
+
 ## 2026-11-24 — SEO audit, Search Console, share previews and gzip (branch `feat/seo-share-previews`)
 
 - Audit of yaypoker.com: technical SEO fine (titles, canonicals, hreflang, prerender, 404s). Search
