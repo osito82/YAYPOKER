@@ -10,6 +10,12 @@ Last reviewed: 2026-12-16.
 
 - [ ] **Rotate the VPS root password and disable password login** (SSH key auth works since 2026-10-16) — `DEPLOYMENT.md` (gitignored, never
       committed) stores it in plain text. Disable root password login afterwards.
+- [ ] **Blinds and button when a player busts** (GAM-002 non-goal; confirmed by the external rules audit
+      of 2026-12-16). `Match.restartMatch` rotates with `players.push(players.shift())` and drops busted
+      players afterwards: if the big blind busts, the next player becomes small blind and **skips the big
+      blind**; if the small blind busts, the same player keeps the button. Production logs: 28 times a
+      3+ player table lost a player. Needs a small spec (dead button vs. moving button, BB never skipped)
+      and tests for SB / BB / button busting and for the drop to heads-up.
 - [ ] **Node ≥ 22 locally** — the harness CLI (`ship check`) refuses Node 20.19; Dockerfiles also use
       `node:20-alpine`.
 
@@ -23,7 +29,6 @@ Done in GAM-001..003, OPS-001..002 (see `docs/specs/INDEX.md`). Still open:
 
 ## Gaps
 
-- [ ] Dead-button rule when a player busts (GAM-002 non-goal).
 - [ ] PIN still travels in the `/play/:gameCode/:secretCode` URL; with OPS-001 it only recovers a
       disconnected seat (rate limited), but it could move out of the URL.
 - [ ] `/verify` checks only the latest certificate per tournament ID: 626 records share 444 IDs, so
@@ -43,3 +48,20 @@ Done in GAM-001..003, OPS-001..002 (see `docs/specs/INDEX.md`). Still open:
       `uuid` is a transitive dependency. Declare `uuid` (or use `crypto.randomUUID`) — needs OK.
 - [ ] Unused `webSocket` devDeps/deps: `mocha`, `chai` (no tests use them) and the `http` placeholder package.
 - [ ] `README.md` links `DEPLOYMENT.md` with an absolute `file:///home/...` path.
+
+## Accepted simplifications (rules audit 2026-12-16)
+
+Differences from a written Texas Hold'em rules sheet that are kept on purpose; do not reopen without a
+new reason.
+
+- **No-Limit, no raise cap.** YAYPOKER is No-Limit Hold'em; the 3-raises-per-round cap is a Limit rule.
+- **Tournament format.** Blinds rise every 10 hands and an ante is configurable.
+- **Heads-up.** The button posts the small blind, acts first pre-flop and last after the flop (TDA /
+  online standard).
+- **No burn cards, no cut.** The deck is shuffled with a CSPRNG (Fisher-Yates + `crypto.getRandomValues`);
+  burning or cutting changes no probability online. Tests rig decks assuming no burns.
+- **First button by sign-up order**, not a high-card draw. Could be randomised with the same CSPRNG (small, optional).
+- **Odd chip by sign-up order** (`seatOrderOf` uses `playerNumber`), not by position left of the button.
+  0 split pots with an odd chip in all production logs; a one-line fix if that code is touched.
+- **No dealer button shown.** The client already has `v-if="player.isDealer"` (`PlayerSidepanel.vue`,
+  `PlayerMap.vue`) but the server never sends `isDealer`; UX only.
