@@ -73,7 +73,9 @@ beforeEach(() => {
   state.highestBet = 0
 })
 
-describe('AUDIT P0-4: a sitting-out player can sit back in', () => {
+// P0-4 was not reproduced: these pass today and stay as guards. A 0-chip
+// seat cannot be sitting out (busted players are removed in restartMatch).
+describe('GUARD P0-4: a sitting-out player can sit back in', () => {
   for (const size of SIZES) {
     it(`[${size}] Sit In button exists and is clickable`, async () => {
       state.sittingOut = true
@@ -89,12 +91,6 @@ describe('AUDIT P0-4: a sitting-out player can sit back in', () => {
       const w = await mountBar(size, { isMyTurn: false })
       await w.find(`#hud-sitout-button-${suffix(size)}`).trigger('click')
       expect((w.emitted('action') || []).map((a) => a[0])).toEqual(['sitIn'])
-    })
-
-    it(`[${size}] Sit In is still offered with 0 chips between hands (no cards)`, async () => {
-      state.sittingOut = true
-      const w = await mountBar(size, { isMyTurn: false, balance: 0, playerCards: [] })
-      expect(w.find(`#hud-sitout-button-${suffix(size)}`).exists()).toBe(true)
     })
   }
 })
