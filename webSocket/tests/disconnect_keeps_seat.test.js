@@ -122,13 +122,25 @@ describe('GAM-001 seat survives disconnects', () => {
     alice.send({ action: 'startGame' })
 
     await alice.waitMyTurn()
-    const t0 = Date.now()
+    // Measured on the server, not by message delivery, so CPU load on the
+    // test machine cannot push it over the limit.
+    const turnStartedAt = match.turnStartedAt
+    expect(turnStartedAt).toBeGreaterThan(0)
+    let firedAt = null
+    const autofold = match.actions.autofold
+    match.actions.autofold = (...args) => {
+      firedAt = Date.now()
+      return autofold(...args)
+    }
+
     const since = bob.mark()
     await sleep(600)
     alice.ws.close()
     const alice2 = createClient('Alice', '7100', gameCode)
     await alice2.opened
     alice2.send({ action: 'signUp', totalChips: 1000 })
+    await alice2.waitMyTurn({ timeout: 5000 }) // the refresh re-sends the prompt
+    expect(match.turnStartedAt, 'reconnect must keep the turn start').toBe(turnStartedAt)
 
     // SB facing the BB times out → fold, at the original deadline
     await bob.waitFor(
@@ -138,7 +150,9 @@ describe('GAM-001 seat survives disconnects', () => {
       'Alice timeout fold',
       { since, timeout: 5000 },
     )
-    expect(Date.now() - t0).toBeLessThan(1500 + 450)
+    // A restarted clock would fire at about 600 + 1500 ms; the original one at 1500 ms
+    expect(firedAt - turnStartedAt).toBeGreaterThanOrEqual(1500 - 20)
+    expect(firedAt - turnStartedAt).toBeLessThan(1500 + 400)
   }, 15000)
 
   it('AC-06: public table releases a seat disconnected longer than the limit, between hands', async () => {

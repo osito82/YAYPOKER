@@ -2,6 +2,13 @@
 
 Recent sessions only.
 
+## 2026-12-16 — Second review follow-up (not deployed yet)
+
+- `disconnect_keeps_seat` AC-04 (failed once in an external `ship check` by 7 ms) now measures on the server: `turnStartedAt` unchanged after the reconnect, and the autofold fires 1,480–1,900 ms after the turn start (a restarted clock would be ~2,100 ms). Red when the reconnect restarts the clock.
+- Certificates: new records no longer store `winnerSecret`; `/verify` compares against the stored `code` (falls back to the PIN only for legacy records); a record with neither never verifies (an `undefined` code used to match). `tests/certificate_secret.test.js`. The PIN was never broadcast (`winnerTournament` already sent only `code`).
+- Production has 626 legacy certificate records, all with `winnerSecret` and `code` (counted, not read): stripping `winnerSecret` is a production data change pending OK (TODO).
+- Privacy policy: certificate fields now include tournament ID and verified flag; states the PIN is not stored. TODO `Last reviewed` updated.
+
 ## 2026-12-16 — Follow-up after the 1c7d935 deploy (not deployed yet)
 
 - Server: `webSocket/.env` and `bot/.env` deleted from `/root/YAYPOKER` (compose did not reference them, containers only mount `Logs/`); `/health` stayed healthy. Copies remain in `/root/YAYPOKER-backup-20261216-0622`. Secret rotation is pending on the human (mail, Gemini, DeepSeek → server root `.env`).
