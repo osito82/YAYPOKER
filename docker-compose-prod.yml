@@ -40,6 +40,13 @@ services:
       - VITE_WS_PORT=8888
       - MAX_NUMBER_BOTS=4
       - BOT_SERVICE_URL=http://bot:8886
+      # Mail for /api/contact, from the server's root .env (OPS-004)
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-}
+      - MAIL_SECURE=${MAIL_SECURE:-}
+      - MAIL_USER=${MAIL_USER:-}
+      - MAIL_PASS=${MAIL_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-}
     depends_on:
       - bot
     volumes:

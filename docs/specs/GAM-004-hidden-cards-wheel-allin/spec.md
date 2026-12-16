@@ -163,4 +163,5 @@ confirm in DevTools that no opponent card is in any frame before the showdown.
 - bot `npx vitest run`: 9 passed.
 - Random showdowns (8,000 heads-up, 2,000 six-handed, 15,000 three-way) agree 100% with the reference evaluator.
 - Fresh-context review (`/code-review medium`): no important findings.
-- Not yet: `ship check` green (needs OPS-004), deploy, production smoke (T12).
+- `ship check` green once OPS-004 landed on the same branch (2026-12-16, 78 s).
+- Not yet: deploy, production smoke (T12).

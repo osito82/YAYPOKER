@@ -2,13 +2,22 @@
 
 Recent sessions only.
 
+## 2026-12-16 — OPS-004 implemented (branch `test/audit-repro`, not deployed)
+
+- `.dockerignore` in `webSocket/` and `bot/` (local image check: no `.env`, no `tests` in `/app`); `MAIL_*` passed by both compose files from the root `.env`; dev compose also gets DeepSeek vars.
+- Express `x-powered-by` disabled; Caddy `(security_headers)` on all public hosts and `(csp_report_only)` on the page host (hash of the `index.html` theme script); `caddy adapt --validate` OK.
+- Google Fonts and transparenttextures.com self-hosted (`client/public/fonts`, `client/public/textures`); Google Analytics is the only third party. Privacy policy en/es rewritten — pending human review of the wording.
+- Deploy skill: smoke steps for `.env`-free images, `MAIL_*` presence (names only) and headers.
+- Evidence: `ship check` green in 78 s (all packages, including the audit tests and guards).
+- Next: human review of policy text → merge → deploy with `yaypoker-deploy` (separate OK) → smoke → secret rotation and deleting server `webSocket/.env`/`bot/.env` (separate OK).
+
 ## 2026-12-16 — GAM-004 implemented (branch `test/audit-repro`, not deployed)
 
 - GAM-004 and OPS-004 approved with the §5 recommendations (handUpdate message, two-step All-In, rotate secrets and delete server `webSocket/.env`/`bot/.env` after a good deploy, self-host fonts/texture, no HSTS preload).
 - Server: `currentPrize` out of `Player.toJson`; own hand via private `handUpdate` + `myPlayerInfo.currentHand`; reset in `initHand` and on fold; folded players carry no hand fields in `showDown`; payout always re-evaluates; wheel / steel wheel with `straightHigh`. `tests/pokerCore.test.js` now uses real cards.
 - Client: store reads `myInfo.currentHand`; `PlayerSidepanel` `currentPrize` fallbacks removed; All-In two-step (`game.confirm_all_in`), `canAllIn`; old test asserting the all-in bug replaced.
 - Evidence: webSocket `npx vitest run` 277 passed / 4 failed (all `tests/guards/deploy_secrets.test.js` = OPS-004, pending), `npx eslint .` clean; client 76 passed / 4 failed (`thirdPartyDisclosure` = OPS-004), `npx vite build` OK; bot 9 passed. Fresh-context `/code-review medium`: no important findings.
-- `ship check` stays red until OPS-004 lands; do not merge the branch before that.
+- `ship check` was red until OPS-004 landed (now green, see above).
 - Pre-existing lint warning: `client/src/pages/Contact.vue:209` unused `err` (fails `--max-warnings=0`).
 
 ## 2026-12-16 — Audit P0 reproduction tests and regression guards (branch `test/audit-repro`)

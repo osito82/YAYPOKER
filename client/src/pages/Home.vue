@@ -12,7 +12,7 @@
         class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-yellow-600/5 rounded-full blur-[120px]"
       ></div>
       <div
-        class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.03] dark:opacity-[0.03]"
+        class="absolute inset-0 bg-[url('/textures/carbon-fibre.png')] opacity-[0.03] dark:opacity-[0.03]"
       ></div>
     </div>
 

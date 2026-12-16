@@ -1,6 +1,6 @@
 # OPS-004 · Secrets out of images, honest privacy policy, security headers
 
-- **Level:** M (production configuration + secrets) · **Status:** approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
+- **Level:** M (production configuration + secrets) · **Status:** implemented (pending deploy) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
 - **Repos:** webSocket, bot, client, root (compose, Caddyfile) · **Depends on:** — · **Flags:** —
 - **Gate:** nothing is implemented without explicit OK on §1, §4 and §5. Deploy, secret rotation and
   deleting server files each need their own explicit OK (AGENTS.md constitution 3).
@@ -112,3 +112,18 @@ Ship together with GAM-004 or alone (independent). Order on the VPS: backup → 
 only then the decisions 1–2 (rotation, deleting server `.env` copies), each with its own OK. Rollback:
 previous images are kept by the deploy skill; root `.env` is unchanged, so rolling back restores the
 old behaviour.
+
+## Evidence (2026-12-16)
+
+- Branch `test/audit-repro`. Decision 3 applied: Bebas Neue, DM Mono and DM Sans (latin, OFL) are
+  served from `client/public/fonts/` via `src/assets/fonts.css`; the felt and carbon-fibre textures from
+  `client/public/textures/`. Google Analytics is now the only third party.
+- Local images built from `webSocket/` and `bot/`: `/app` has no `.env` and no `tests`.
+  `docker compose -f docker-compose-prod.yml config -q` OK (values never printed).
+- `caddy adapt --validate` on the new Caddyfile (caddy:2-alpine): OK. CSP hash = the theme script in
+  `client/index.html`, identical in all 18 prerendered pages.
+- Guards green: `deploy_secrets` (8), `caddy_headers` (12), `thirdPartyDisclosure` (5); `tests/http_headers.test.js` (no X-Powered-By).
+- `node ../harnes/scripts/harness.mjs ship check`: green (webSocket lint `--max-warnings=0` + tests,
+  client lint + tests, bot tests, client build) in 78 s.
+- Privacy policy text (en/es) rewritten: sections 1–5 and date; **to be reviewed by the human before merge**.
+- Not yet: deploy, AC-06 production smoke, decisions 1–2 (rotation, deleting server `.env` copies).

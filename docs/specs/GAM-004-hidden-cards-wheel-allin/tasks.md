@@ -11,5 +11,5 @@
 - [x] T8 Client: two-step All-In emitting `allin`, `canAllIn`, i18n `game.confirm_all_in` (en/es)
 - [x] T9 Replace the client test that asserts the disabled Raise for all-in; adjust audit test for confirm step
 - [x] T10 Update `player_json_contract` field list; all audit/guard tests green
-- [ ] T11 `ship check` green; update spec status, INDEX, `progress.md`
+- [x] T11 `ship check` green; update spec status, INDEX, `progress.md`
 - [ ] T12 Deploy (separate OK) + production smoke with two browsers

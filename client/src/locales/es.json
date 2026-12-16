@@ -260,9 +260,9 @@
       "headline": "Política de {span}",
       "headline_span": "Privacidad",
       "section1_title": "1. Nuestro Compromiso con tu Privacidad",
-      "section1_content": "En YayPoker, creemos que tus asuntos son tus asuntos. Nuestra plataforma está diseñada desde cero para ser un entorno seguro, privado y de \"cero datos\" para que disfrutes del póker con tus amigos y familiares.",
-      "section2_title": "2. Sin Información Personal (PII)",
-      "section2_content": "Nosotros <strong>no</strong> recopilamos, almacenamos ni procesamos ninguna Información de Identificación Personal (PII).",
+      "section1_content": "En YayPoker, creemos que tus asuntos son tus asuntos. Nuestra plataforma está diseñada para recopilar los mínimos datos posibles, para que disfrutes del póker con tus amigos y familiares.",
+      "section2_title": "2. Sin Cuenta ni Datos Personales para Jugar",
+      "section2_content": "Puedes jugar sin darnos ningún dato personal: <strong>no</strong> hay registro ni cuenta.",
       "section2_list": [
         "No se requieren correos electrónicos",
         "No se requieren números de teléfono",
@@ -270,12 +270,12 @@
         "Sin información de tarjetas de crédito o financiera"
       ],
       "section3_title": "3. Lo que Sí Recopilamos",
-      "section3_content": "La única información que utilizamos es el <strong>Apodo</strong> que eliges al unirte a una mesa. Este apodo es transitorio y se utiliza únicamente para identificarte ante otros jugadores en tu mesa específica. No vinculamos este apodo con ninguna identidad del mundo real.",
-      "section4_title": "4. Cookies y Seguimiento",
-      "section4_content": "YayPoker no utiliza cookies de seguimiento, balizas publicitarias ni análisis de terceros que perfilen tu comportamiento en la web. Podemos utilizar el almacenamiento local solo para recordar tus preferencias (como tu último apodo utilizado) para tu comodidad.",
+      "section3_content": "Para jugar solo usamos el <strong>Apodo</strong> que eliges al unirte a una mesa; te identifica ante los demás jugadores de esa mesa y no se vincula con ninguna identidad real. Si ganas un torneo, guardamos tu apodo, la fecha y el número de jugadores para emitir un certificado verificable. Si nos escribes por el formulario de contacto, recibimos el apodo, el asunto y el mensaje que escribas, solo para responderte.",
+      "section4_title": "4. Cookies, Analítica y Terceros",
+      "section4_content": "Usamos Google Analytics (un servicio de Google) para contar visitas y saber qué páginas se usan. Google Analytics instala cookies (_ga) y recibe tu dirección IP, el tipo de navegador y dispositivo, las páginas que visitas y tu ubicación aproximada, y Google puede tratar estos datos fuera de tu país. No usamos cookies publicitarias ni vendemos datos. Puedes desactivarlo con el complemento de inhabilitación de Google (tools.google.com/dlpage/gaoptout) o bloqueando las cookies en tu navegador. Las fuentes y las imágenes se sirven desde nuestros propios servidores. El almacenamiento local de tu navegador solo se usa para recordar tus preferencias, como tu último apodo.",
       "section5_title": "5. Privacidad de los Niños",
-      "section5_content": "Si bien YayPoker es un juego social de \"dinero ficticio\" destinado al entretenimiento amistoso, alentamos a los padres a supervisar las actividades en línea de sus hijos. Dado que no recopilamos datos personales, no perfilamos ni nos dirigimos a niños a sabiendas.",
-      "last_updated": "Última actualización: marzo de 2026. Esta política está diseñada para cumplir con el espíritu de las leyes de privacidad modernas (GDPR, CCPA) simplemente no recopilando los datos que protegen."
+      "section5_content": "Si bien YayPoker es un juego social de \"dinero ficticio\" destinado al entretenimiento amistoso, alentamos a los padres a supervisar las actividades en línea de sus hijos. No perfilamos ni nos dirigimos a niños a sabiendas.",
+      "last_updated": "Última actualización: diciembre de 2026."
     },
     "terms": {
       "back": "Volver al Inicio",

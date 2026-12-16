@@ -342,7 +342,6 @@ const formatDate = (dateStr) => {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
 
 .font-bebas {
   font-family: 'Bebas Neue', sans-serif;

@@ -25,6 +25,7 @@ const {
 } = require('./constants')
 
 const app = express()
+app.disable('x-powered-by') // do not advertise the framework (OPS-004 R-07)
 app.use(express.json())
 const { sendContactEmail } = require('./mailer')
 

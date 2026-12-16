@@ -199,7 +199,7 @@ const currentStyle = {
   ambientGlow: 'rgba(15, 40, 15, 0.6)',
   logoOpacity: 0.04,
   diamondOpacity: 0.03,
-  feltTexture: "url('https://www.transparenttextures.com/patterns/felt.png')",
+  feltTexture: "url('/textures/felt.png')",
   textureOpacity: 0.25,
 }
 
