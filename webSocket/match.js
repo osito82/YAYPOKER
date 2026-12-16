@@ -225,10 +225,12 @@ class Match extends EventEmitter {
   }
 
   // Players still in the hand. Disconnected players keep their seat and stay
-  // in the hand (they auto check/fold on their turn), see GAM-001.
+  // in the hand (they auto check/fold on their turn), see GAM-001. A player
+  // who left without owing a decision is still in it too (GAM-005); turn
+  // order skips them (bettingCore filters `left`).
   getActivePlayers(onlyConnected = false) {
     return this.players.filter((p) => {
-      const base = p.isStarted && !p.folded && !p.left
+      const base = p.isStarted && !p.folded
       return onlyConnected ? base && p.connected : base
     })
   }
@@ -432,6 +434,8 @@ class Match extends EventEmitter {
 
   nextRound() {
     if (!this.waitingForNextRound) return
+    // Set by actions.winner only when it already declared the champion
+    const championDeclared = this.awaitingManualNextRound
     this.waitingForNextRound = false
     this.awaitingManualNextRound = false
 
@@ -441,6 +445,18 @@ class Match extends EventEmitter {
     if (connected.length === 0 && this.isPublic) return
 
     const playersWithChips = this.getPlayersWithChips()
+
+    // The others left between hands: the last seated player with chips wins
+    // the tournament, as if they had won the last hand (GAM-005 R-04)
+    if (playersWithChips.length === 1 && !championDeclared) {
+      const champion = playersWithChips[0]
+      this.waitingForNextRound = true
+      this.awaitingManualNextRound = true
+      this.actions.winnerTournament([
+        { name: champion.name, playerId: champion.id, amount: champion.chips },
+      ])
+      return
+    }
 
     if (playersWithChips.length < GAME_RULES.MIN_PLAYERS) {
       this.log
@@ -505,6 +521,8 @@ class Match extends EventEmitter {
       Socket.broadcastToTorneo(this.torneoId, this.communicator.getMsg())
       return
     }
+    // Bot evictions deferred during the hand happen now (GAM-005 D-3)
+    if (this.isPublic) this.lobby.handlePublicBots()
     this.restartMatch()
   }
 

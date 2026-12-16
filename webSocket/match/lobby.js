@@ -254,7 +254,13 @@ class MatchLobby {
       })
     }
 
+    // A bot is never evicted in the middle of a hand: it would forfeit it.
+    // Match.nextRound runs this again between hands (GAM-005 D-3).
+    const handRunning =
+      this.stepChecker.checkStep('startGame') &&
+      !this.stepChecker.checkStep('winner')
     if (
+      !handRunning &&
       this.match.players.length >= GAME_RULES.BOT_DISCONNECT_THRESHOLD &&
       connectedBots.length > 0
     ) {
@@ -409,6 +415,20 @@ class MatchLobby {
   }
 
   // The seat moves to a new connection: drop and close the previous one
+  // Can this player still be asked to act in the current hand? (GAM-005)
+  owesDecision(player) {
+    if (player.isAllIn) return false
+    if (this.match.isRunout || this.stepChecker.checkStep('river_Bet_Step')) {
+      return false
+    }
+    const othersCanBet = this.match
+      .getActivePlayers()
+      .some((p) => p.id !== player.id && !p.isAllIn)
+    if (othersCanBet) return true
+    // Everyone else is all-in: only a bet still to call is owed
+    return player.getCurrentBet() < this.dealer.getCurrentHighestBet()
+  }
+
   replaceOldSocket(oldId, newId) {
     if (!oldId || oldId === newId) return
     const old = Socket.getSocket(this.match.torneoId, oldId)
@@ -422,11 +442,18 @@ class MatchLobby {
   // Leaving once the game runs (close, abandonment, bot socket closed): fold
   // now, keep the contribution in the pot, remove the seat when the hand ends
   // (Match.restartMatch drops players marked `left`). GAM-001 R-09.
+  // GAM-005: when no decision is owed any more (all-in, or the betting of the
+  // hand is over) the hand stays live and cards speak (Poker TDA 13, 14C, 17).
   leaveRunningGame(player) {
+    const inHand = player.isStarted && !player.folded
+    const owesDecision = inHand && this.owesDecision(player)
     player.left = true
     player.setConnected(false)
 
-    if (player.isStarted && !player.folded) {
+    if (inHand && !owesDecision && this.match.activePlayerId === player.id) {
+      // Their turn, nothing to call: the hand is checked (TDA 31)
+      this.match.actions.setCheck({ id: player.id }, true)
+    } else if (inHand && owesDecision) {
       if (this.match.activePlayerId === player.id) {
         this.match.actions.fold({ id: player.id }, true)
       } else {

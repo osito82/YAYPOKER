@@ -2,6 +2,13 @@
 
 Recent sessions only.
 
+## 2026-12-16 — GAM-005: leaving after the betting is over keeps the hand
+
+- Origin: production smoke hand `SMOKEUDN0K` paid the pot and the tournament to the weaker hand because the `close` action at showDown folded the better one. Production logs (58 files) show no real player or bot hand affected; the 3 `SMOKE*` certificates were removed (backup `Logs/certificates.json.bak-20261216-smoke`, 624 left).
+- Researched Poker TDA 2026 rules (13, 14C, 17, 31, 32, 33) and online disconnect policy: a hand dies only when a decision is owed. Spec `docs/specs/GAM-005-leave-keeps-live-hand/`, approved with D-1/D-2/D-3 as recommended.
+- Implemented in `match/lobby.js` (`owesDecision`, `leaveRunningGame`, bot eviction deferred), `match.js` (`getActivePlayers`, `nextRound`), `match/actions.js` (tournament champion). `tests/leave_live_hand.test.js` 8 tests, red on main before the change.
+- The web client never sends `close` (closing the tab goes through `pause`, already correct).
+
 ## 2026-12-16 — Deployed 379b4b9 (audit follow-ups) + certificate PIN removal
 
 - `ship check` green 3/3 on the branch and on 379b4b9; pushed. Backup `/root/YAYPOKER-backup-20261216-0649`; `git archive` + rebuild `UP_EXIT=0`.

@@ -799,7 +799,16 @@ class MatchActions {
 
     if (isTournamentWinner) {
       this.match.awaitingManualNextRound = true
-      this.winnerTournament(winnersInfo)
+      // The champion is the last seated player with chips, who may not have
+      // won this hand: a player who left keeps a live hand (GAM-005 R-04)
+      const champion = playersWithChips[0]
+      const championInfo = winnersInfo.find(
+        (w) => w.playerId === champion.id,
+      ) || { name: champion.name, playerId: champion.id, amount: champion.chips }
+      this.winnerTournament([
+        championInfo,
+        ...winnersInfo.filter((w) => w.playerId !== champion.id),
+      ])
     } else {
       this.winnerHand(winnersInfo, isFold, pot, finalHands)
     }
