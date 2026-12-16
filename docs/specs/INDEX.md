@@ -11,5 +11,5 @@ Families: **GAM** = game engine and rules · **UXP** = client experience and lay
 | OPS-002 | Drop prerender, remove the test domain, clean server backups | implemented | 2026-10-16 | Level S |
 | OPS-003 | SEO: static HTML for public pages, Spanish URLs, rules and hand rankings | implemented | 2026-11-24 | Level M; build-time SSR, no Chromium. Addendum A: /join and /watch link previews, gzip |
 | GAM-004 | Hole cards stay hidden, wheel straight, All-In action | deployed | 2026-12-16 | Level M; audit 2026-12-16, deployed 2026-12-16 (1c7d935); refines GAM-003 R-01 |
-| GAM-005 | Leaving after the betting is over does not forfeit the hand | implemented | 2026-12-16 | Level S; refines GAM-001 R-09; from smoke hand SMOKEUDN0K |
+| GAM-005 | Leaving after the betting is over does not forfeit the hand | deployed | 2026-12-16 | Level S; refines GAM-001 R-09; from smoke hand SMOKEUDN0K |
 | OPS-004 | Secrets out of images, honest privacy policy, security headers | deployed | 2026-12-16 | Level M; `.env` was baked in prod images; no consent banner (decision 2026-12-16); fonts/textures self-hosted; deployed 2026-12-16 |

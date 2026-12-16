@@ -1,6 +1,6 @@
 # GAM-005 · Leaving after the betting is over does not forfeit the hand
 
-- **Level:** S (one engine rule, no message shape change) · **Status:** implemented 2026-12-16 · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
+- **Level:** S (one engine rule, no message shape change) · **Status:** deployed 2026-12-16 (a89b106) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
 - **Repos:** webSocket · **Depends on:** GAM-001 (R-09 leave = fold), GAM-003 (reveal), GAM-004 (showdown evaluation) · **Flags:** —
 - **Gate:** nothing is implemented without explicit OK on §1, §4 and the decisions in §5.
 - **Origin:** production smoke hand `SMOKEUDN0K` (2026-12-16 06:51) paid the pot and the tournament to the weaker hand.

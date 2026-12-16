@@ -2,6 +2,12 @@
 
 Recent sessions only.
 
+## 2026-12-16 — Deployed a89b106 (GAM-005)
+
+- `ship check` green 3/3 on the branch and on a89b106; pushed. Backup `/root/YAYPOKER-backup-20261216-0722`; `git archive` + rebuild `UP_EXIT=0`.
+- GAM-005 smoke on production (3 players, check-down): the best hand (SmokeC) sent `close` at showDown and was paid, `isFold:false`, tournament not ended, no certificate created.
+- Smoke: `/health` healthy; `/`, `/es`, `/privacy` 200; `/Logs/certificates.json` 404; headers present; no `/app/.env`; `MAIL_*` set; 624 certificates, 0 `SMOKE`, 0 with PIN; no errors in the websocket log; two-client leak smoke 0 leaks (the script now leaves only after the hand result, by socket close).
+
 ## 2026-12-16 — GAM-005: leaving after the betting is over keeps the hand
 
 - Origin: production smoke hand `SMOKEUDN0K` paid the pot and the tournament to the weaker hand because the `close` action at showDown folded the better one. Production logs (58 files) show no real player or bot hand affected; the 3 `SMOKE*` certificates were removed (backup `Logs/certificates.json.bak-20261216-smoke`, 624 left).
