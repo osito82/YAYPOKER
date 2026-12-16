@@ -1,0 +1,20 @@
+# OPS-004: secrets reach the container at runtime (docker-compose-prod.yml),
+# never through the image.
+.env
+.env.*
+!.env.example
+*key*.json
+
+# Host artifacts that must not override the image's own install
+node_modules
+npm-debug.log*
+*.log
+logs
+Logs
+coverage
+
+# Not needed at runtime
+tests
+.vscode
+.git
+Dockerfile

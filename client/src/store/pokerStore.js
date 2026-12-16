@@ -46,6 +46,7 @@ export const usePokerStore = defineStore('pokerStore', () => {
   const myInfo = ref({
     id: null,
     cards: [],
+    currentHand: null, // own hand name/rank, private (GAM-004)
   })
   const winnerInfo = ref(null)
   const odds = ref({ win: 0, tie: 0 })
@@ -93,9 +94,7 @@ export const usePokerStore = defineStore('pokerStore', () => {
   const getLastError = computed(() => lastError.value)
 
   const getCurrentHand = computed(() => {
-    const me = players.value.find((p) => p.id === myInfo.value.id)
-    if (!me || !me.currentPrize || !me.currentPrize.pokerHand) return null
-    return me.currentPrize
+    return myInfo.value.currentHand?.pokerHand ? myInfo.value.currentHand : null
   })
 
   // Actions
@@ -184,6 +183,17 @@ export const usePokerStore = defineStore('pokerStore', () => {
         if (gameData.myPlayerInfo.privateCards) {
           myInfo.value.cards = gameData.myPlayerInfo.privateCards
         }
+        // Own hand name, sent only to its owner (GAM-004 R-02)
+        if ('currentHand' in gameData.myPlayerInfo) {
+          myInfo.value.currentHand = gameData.myPlayerInfo.currentHand || null
+        }
+      }
+      if (gameData.action === 'handUpdate' && gameData.type === 'private') {
+        const { pokerHand, prizeRank } = gameData.data || {}
+        myInfo.value.currentHand = pokerHand ? { pokerHand, prizeRank } : null
+      }
+      if (gameData.action === 'gameRestarted') {
+        myInfo.value.currentHand = null
       }
 
       // Update display message
@@ -447,7 +457,7 @@ export const usePokerStore = defineStore('pokerStore', () => {
     bettingOptions.value = []
     currentHighestBet.value = 0
     lastRaiseAmount.value = 0
-    myInfo.value = { id: null, cards: [] }
+    myInfo.value = { id: null, cards: [], currentHand: null }
     winnerInfo.value = null
     odds.value = { win: 0, tie: 0 }
     autofoldStartTime.value = null

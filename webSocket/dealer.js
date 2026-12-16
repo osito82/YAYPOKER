@@ -55,7 +55,11 @@ class Dealer {
       .R({ gameId: this.gameId, dealerCards: this.cardsDealer })
     this.finalHands = []
     this.players.forEach((player) => {
-      const prize = (player.getCurrentPrize && player.getCurrentPrize()) || {}
+      // A folded hand is never revealed, not even its name (GAM-004 R-04)
+      const inHand = !player.folded && player.getCards && player.getCards().length > 0
+      const prize = !inHand
+        ? {}
+        : (player.getCurrentPrize && player.getCurrentPrize()) || {}
       this.finalHands.push({
         ...prize,
         name: player.name,

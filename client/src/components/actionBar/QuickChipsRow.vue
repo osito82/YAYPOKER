@@ -45,19 +45,28 @@
         {{ $t('game.min') }}
       </button>
       <button
-        @click="$emit('allIn')"
-        :disabled="!isMyTurn || isSliderDisabled || isSittingOut"
+        @click="onAllInClick"
+        @blur="disarm"
+        @keydown.esc="disarm"
+        :disabled="!isMyTurn || isSliderDisabled || isSittingOut || !canAllIn"
+        :aria-pressed="armed ? 'true' : 'false'"
         :id="'hud-allin-button-' + templateSuffix"
         :class="[
           'flex-1 font-black uppercase rounded-lg active:scale-95 transition-all disabled:opacity-20 disabled:pointer-events-none',
           isVertical ? 'py-2 text-[10px]' : 'h-8 lg:h-11 px-2 text-[9px]',
-          betAmount >= maxBet && maxBet > 0
+          armed
+            ? 'bg-red-600 border border-red-400 text-white animate-pulse'
+            : betAmount >= maxBet && maxBet > 0
             ? 'bg-red-500/20 border border-red-500/40 text-red-400'
             : 'bg-white/5 border border-white/10 text-amber-400',
         ]"
         :title="$t('game.allin_tooltip')"
       >
-        {{ $t('game.all_in') }}
+        {{
+          armed
+            ? $t('game.confirm_all_in', { amount: maxBet })
+            : $t('game.all_in')
+        }}
       </button>
       <button
         @click="$emit('toggleSitOut')"
@@ -77,9 +86,10 @@
 </template>
 
 <script setup>
+import { ref, watch, onBeforeUnmount } from 'vue'
 import Chip from '../Chip.vue'
 
-defineProps({
+const props = defineProps({
   showChips: Boolean,
   templateSuffix: String,
   chips: Array,
@@ -90,9 +100,38 @@ defineProps({
   betAmount: { type: Number, default: 0 },
   maxBet: { type: Number, default: 0 },
   isSittingOut: Boolean,
+  canAllIn: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['addChip', 'clearBet', 'allIn', 'toggleSitOut'])
+
+// All-In needs two presses (GAM-004 R-08): the first arms the button for a
+// few seconds, the second sends it. Blur, Esc, timeout or losing the turn
+// disarm it.
+const ARM_MS = 4000
+const armed = ref(false)
+let armTimer = null
+const disarm = () => {
+  armed.value = false
+  if (armTimer) clearTimeout(armTimer)
+  armTimer = null
+}
+const onAllInClick = () => {
+  if (!armed.value) {
+    armed.value = true
+    armTimer = setTimeout(disarm, ARM_MS)
+    return
+  }
+  disarm()
+  emit('allIn')
+}
+watch(
+  () => props.isMyTurn,
+  (mine) => {
+    if (!mine) disarm()
+  },
+)
+onBeforeUnmount(disarm)
 
 const addChip = (value) => emit('addChip', value)
 const clearBet = () => emit('clearBet')

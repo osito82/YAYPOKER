@@ -36,6 +36,13 @@ services:
       - VITE_WS_PORT=8888
       - MAX_NUMBER_BOTS=4
       - BOT_SERVICE_URL=http://bot:8886
+      # The image carries no .env (OPS-004): mail comes from the root .env
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-}
+      - MAIL_SECURE=${MAIL_SECURE:-}
+      - MAIL_USER=${MAIL_USER:-}
+      - MAIL_PASS=${MAIL_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-}
     depends_on:
       - bot
     volumes:
@@ -48,6 +55,8 @@ services:
     environment:
       - PORT=8886
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - DEEPSEEK_BASE_URL=https://api.deepseek.com
       - OLLAMA_URL=http://host.docker.internal:11434
       - DEFAULT_AI_PROVIDER=gemini
       - DEFAULT_AI_MODEL=gemini-3.5-flash-lite

@@ -688,12 +688,10 @@ class MatchActions {
     // be won by the opponents.
     const dealerCards = this.dealer.getDealerCards()
     const showdownEvaluations = this.match.players
-      .filter((p) => !p.folded)
+      .filter((p) => !p.folded && p.cards?.length > 0)
       .map((p) => {
-        let prize =
-          p.getCurrentPrize && p.getCurrentPrize()?.prizeRank
-            ? p.getCurrentPrize()
-            : PokerCore.betterHand(dealerCards, p.cards)
+        // Always from the final board, never a stored value (GAM-004 R-05)
+        let prize = PokerCore.betterHand(dealerCards, p.cards)
         if (!prize) prize = { prizeRank: 10, pokerHand: 'High Card' }
         return {
           ...prize,
@@ -1157,7 +1155,16 @@ class MatchActions {
 
     if (cardCount >= 3) {
       this.match.players.forEach((p) => {
-        if (p && !p.folded) p.setCurrentPrize(p.checkPrize(cards))
+        // Only hands dealt into this hand: a player seated mid-hand has no
+        // cards and the board alone is not their hand (GAM-004)
+        if (!p || p.folded || !p.cards?.length) return
+        p.setCurrentPrize(p.checkPrize(cards))
+        // The hand name goes only to its owner (GAM-004 R-02)
+        this.communicator.msgBuilder('handUpdate', 'private', p, {
+          messageForId: p.id,
+          ...p.getOwnHand(),
+        })
+        Socket.sendToPlayer(this.match.torneoId, p, this.communicator.getMsg())
       })
     }
 

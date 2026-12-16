@@ -74,9 +74,10 @@
             :betAmount="betAmount"
             :maxBet="maxBet"
             :isSittingOut="isSittingOut"
-            @addChip="addChip"
+            :canAllIn="canAllIn"
+          @addChip="addChip"
             @clearBet="clearBet"
-            @allIn="$emit('update:betAmount', maxBet)"
+            @allIn="$emit('action', 'allin')"
             @toggleSitOut="$emit('action', isSittingOut ? 'sitIn' : 'sitOut')"
           />
         </div>
@@ -119,6 +120,7 @@ const {
   templateSuffix,
   isSliderDisabled,
   isRaiseActionDisabled,
+  canAllIn,
   activePlayerName,
   responsive,
 } = useActionBar(props, emit)

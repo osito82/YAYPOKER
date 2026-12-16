@@ -92,6 +92,20 @@ curl -s -o /dev/null -w "%{http_code}\n" https://yaypoker.com/Logs/certificates.
 curl -s https://yaypoker.com:8888/status                         # fresh startTime
 ```
 
+Secrets and headers (OPS-004): images must not contain `.env`, and the security headers must be
+served. Print file names and header names only, never values from `.env`:
+
+```bash
+ssh -o BatchMode=yes yaypoker-prod 'for c in yaypoker-websocket-1 yaypoker-bot-1; do docker exec $c sh -c "test -e /app/.env && echo $c: HAS .env || echo $c: no .env"; done'
+ssh -o BatchMode=yes yaypoker-prod 'docker exec yaypoker-websocket-1 sh -c "for k in MAIL_HOST MAIL_USER MAIL_PASS MAIL_FROM; do eval v=\\\$\$k; [ -n \"\$v\" ] && echo \$k set || echo \$k EMPTY; done"'
+curl -sI https://yaypoker.com/ | grep -iE "strict-transport|x-content-type|x-frame|referrer-policy|permissions-policy|content-security-policy-report-only"
+curl -sI https://yaypoker.com:8888/health | grep -iE "x-powered-by|strict-transport"   # HSTS yes, X-Powered-By no
+```
+
+Mail (`MAIL_*`) now reaches the `websocket` container only through `docker-compose-prod.yml` from the
+server's root `.env`. Any `MAIL_* EMPTY` above means the contact form is broken: roll back. Then send
+one message through `/contact` and confirm it arrives.
+
 Confirm the served bundle is the new one: take `assets/index-*.js` from the home HTML and grep it for
 an id added in this release.
 

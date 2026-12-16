@@ -6,6 +6,7 @@ import i18n from './i18n'
 import { useThemeStore } from './store/themeStore'
 import { headData, applyHead } from './seo/head'
 
+import './assets/fonts.css'
 import './styles.css'
 import './index.css'
 

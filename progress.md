@@ -2,6 +2,41 @@
 
 Recent sessions only.
 
+## 2026-12-16 — OPS-004 implemented (branch `test/audit-repro`, not deployed)
+
+- `.dockerignore` in `webSocket/` and `bot/` (local image check: no `.env`, no `tests` in `/app`); `MAIL_*` passed by both compose files from the root `.env`; dev compose also gets DeepSeek vars.
+- Express `x-powered-by` disabled; Caddy `(security_headers)` on all public hosts and `(csp_report_only)` on the page host (hash of the `index.html` theme script); `caddy adapt --validate` OK.
+- Google Fonts and transparenttextures.com self-hosted (`client/public/fonts`, `client/public/textures`); Google Analytics is the only third party. Privacy policy en/es rewritten — pending human review of the wording.
+- Deploy skill: smoke steps for `.env`-free images, `MAIL_*` presence (names only) and headers.
+- Evidence: `ship check` green in 78 s (all packages, including the audit tests and guards).
+- Next: human review of policy text → merge → deploy with `yaypoker-deploy` (separate OK) → smoke → secret rotation and deleting server `webSocket/.env`/`bot/.env` (separate OK).
+
+## 2026-12-16 — GAM-004 implemented (branch `test/audit-repro`, not deployed)
+
+- GAM-004 and OPS-004 approved with the §5 recommendations (handUpdate message, two-step All-In, rotate secrets and delete server `webSocket/.env`/`bot/.env` after a good deploy, self-host fonts/texture, no HSTS preload).
+- Server: `currentPrize` out of `Player.toJson`; own hand via private `handUpdate` + `myPlayerInfo.currentHand`; reset in `initHand` and on fold; folded players carry no hand fields in `showDown`; payout always re-evaluates; wheel / steel wheel with `straightHigh`. `tests/pokerCore.test.js` now uses real cards.
+- Client: store reads `myInfo.currentHand`; `PlayerSidepanel` `currentPrize` fallbacks removed; All-In two-step (`game.confirm_all_in`), `canAllIn`; old test asserting the all-in bug replaced.
+- Evidence: webSocket `npx vitest run` 277 passed / 4 failed (all `tests/guards/deploy_secrets.test.js` = OPS-004, pending), `npx eslint .` clean; client 76 passed / 4 failed (`thirdPartyDisclosure` = OPS-004), `npx vite build` OK; bot 9 passed. Fresh-context `/code-review medium`: no important findings.
+- `ship check` was red until OPS-004 landed (now green, see above).
+- Pre-existing lint warning: `client/src/pages/Contact.vue:209` unused `err` (fails `--max-warnings=0`).
+
+## 2026-12-16 — Audit P0 reproduction tests and regression guards (branch `test/audit-repro`)
+
+- Audit P0 reproduction tests added on branch `test/audit-repro`. They are expected to FAIL until the fixes land; do not merge before GAM-004/OPS-004.
+- `webSocket/tests/audit/`:
+  - `hand_evaluation.audit.test.js`: uses an independent reference evaluator (`referenceEvaluator.js`), self-checked against the 2,598,960 five-card category counts. Wheel A-5 is not detected, so ~0.5% of showdowns pay the wrong winner; all non-wheel deals agree.
+  - `hidden_cards_leak.audit.test.js`: hole cards leak through `Player.toJson().currentPrize` from the flop on, also in fold wins. `currentPrize` is not reset between hands.
+- `webSocket/tests/guards/` (permanent regression guards):
+  - `player_json_contract.test.js`: fixed public field list; no card strings in `toJson`/`censoredPlayersInfo`.
+  - `hidden_cards_fuzz.test.js`: 3-player random hands over WebSocket; no opponent card before runout/showDown.
+  - `deploy_secrets.test.js`: `.dockerignore` present and no secret files in build contexts; every `process.env` var read by the code is provided by `docker-compose-prod.yml`.
+- `client/src/tests/audit/actionBar.audit.test.js`: All-In emits no action in all 4 templates; a short stack cannot go all-in; Sit In disappears with 0 chips and no cards. Sit In on desktop is clickable, so the audit claim was wrong.
+- `client/src/tests/guards/thirdPartyDisclosure.test.js`: every external host loaded must be named in the privacy policy (en/es); the policy must not deny analytics while GA loads.
+- User decision: no consent banner for now.
+- Production check 2026-12-16 (read-only, file names only): the running `yaypoker-websocket` and `yaypoker-bot` images contain `/app/.env`. `MAIL_*` reach the container only through that baked file, so adding `.dockerignore` requires `env_file`/`environment` in `docker-compose-prod.yml` at the same time. Secrets in those images should be rotated if the images ever left the server.
+- Note: the existing client test "allows Raise when it is an All-in situation" in `client/src/tests/components/actionBar.test.js` asserts the buggy behaviour. Replace it with the fix.
+- Heavy simulations were sized down because CPU contention made the timing-sensitive `gameplay.test.js` flaky when everything runs in parallel.
+
 ## 2026-11-24 — SEO audit, Search Console, share previews and gzip (branch `feat/seo-share-previews`)
 
 - Audit of yaypoker.com: technical SEO fine (titles, canonicals, hreflang, prerender, 404s). Search

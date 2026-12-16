@@ -166,4 +166,29 @@ describe('Poker Store', () => {
     expect(store.bigBlind).toBe(400)
     expect(store.smallBlind).toBe(200)
   })
+
+  // GAM-004 AC-10: the own hand comes from private data, never from players[]
+  it('reads the own hand from handUpdate / myPlayerInfo, not from the player list', () => {
+    const store = usePokerStore()
+    const send = (message) => store.setSocketMessage(JSON.stringify({ message }))
+    send({
+      action: 'signUp', type: 'private',
+      myPlayerInfo: { playerId: 'me', privateCards: ['Ah', 'Ac'], currentHand: null },
+      players: [{ id: 'me', name: 'Me', currentPrize: { pokerHand: 'flush', prizeRank: 5 } }],
+    })
+    expect(store.getCurrentHand).toBe(null)
+
+    send({ action: 'handUpdate', type: 'private', data: { messageForId: 'me', pokerHand: 'pairs', prizeRank: 9 } })
+    expect(store.getCurrentHand).toEqual({ pokerHand: 'pairs', prizeRank: 9 })
+
+    send({
+      action: 'bettingCore-turnBetting', type: 'private',
+      myPlayerInfo: { playerId: 'me', currentHand: { pokerHand: 'twoPairs', prizeRank: 8 } },
+      data: { messageForId: 'me', action: ['check'] },
+    })
+    expect(store.getCurrentHand).toEqual({ pokerHand: 'twoPairs', prizeRank: 8 })
+
+    send({ action: 'gameRestarted', type: 'public', data: {} })
+    expect(store.getCurrentHand).toBe(null)
+  })
 })

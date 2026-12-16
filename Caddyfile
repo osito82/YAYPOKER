@@ -1,16 +1,40 @@
+# Security headers for every public response (OPS-004 R-05/R-07)
+(security_headers) {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        X-Frame-Options "DENY"
+        Permissions-Policy "camera=(), geolocation=(), payment=(), microphone=(self)"
+        -X-Powered-By
+        -Server
+    }
+}
+
+# Content-Security-Policy in REPORT-ONLY mode (OPS-004 R-06): violations show
+# in the browser console, nothing is blocked. The sha256 is the theme script
+# inline in client/index.html; a guard test fails if the two drift apart.
+(csp_report_only) {
+    header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'sha256-r82KovtToOaT2dZZ2bDHlJ739Plzgl2ivjaY/rEF74g=' https://www.googletagmanager.com; connect-src 'self' https://yaypoker.com:8888 wss://yaypoker.com:8888 https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+}
+
 # 🚀 PRODUCCIÓN OFICIAL (Puertos 80/443)
 yaypoker.com {
+    import security_headers
+    import csp_report_only
     reverse_proxy client:80
 }
 
 # One canonical host for search engines (OPS-003 R-08)
 www.yaypoker.com {
+    import security_headers
     redir https://yaypoker.com{uri} permanent
 }
 
 # 🚀 PROD WEBSOCKET & API (Puerto 8888)
 # Agregamos los dominios oficiales para que Caddy les asigne SSL en este puerto
 yaypoker.com:8888, www.yaypoker.com:8888 {
+    import security_headers
     reverse_proxy websocket:8888
 }
 
