@@ -56,7 +56,8 @@ class Dealer {
     this.finalHands = []
     this.players.forEach((player) => {
       // A folded hand is never revealed, not even its name (GAM-004 R-04)
-      const prize = player.folded
+      const inHand = !player.folded && player.getCards && player.getCards().length > 0
+      const prize = !inHand
         ? {}
         : (player.getCurrentPrize && player.getCurrentPrize()) || {}
       this.finalHands.push({
