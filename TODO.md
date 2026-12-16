@@ -26,8 +26,10 @@ Done in GAM-001..003, OPS-001..002 (see `docs/specs/INDEX.md`). Still open:
 - [ ] Dead-button rule when a player busts (GAM-002 non-goal).
 - [ ] PIN still travels in the `/play/:gameCode/:secretCode` URL; with OPS-001 it only recovers a
       disconnected seat (rate limited), but it could move out of the URL.
-- [ ] Strip `winnerSecret` from the 626 legacy records in production `Logs/certificates.json` (all
-      have `code`, which is what `/verify` uses since 2026-12-16); production data change, needs OK.
+- [ ] `/verify` checks only the latest certificate per tournament ID: 626 records share 444 IDs, so
+      older certificates of a reused ID never verify. Make certificate IDs unique or verify by code.
+- [ ] Delete `Logs/certificates.json.bak-20261216-pin` and `/root/YAYPOKER-backup-20261216-0649` on the
+      server once the 2026-12-16 releases are confirmed (they still hold PINs / old `.env`).
 - [ ] CSP is report-only (OPS-004): check browser consoles for violations, then enforce it.
 - [ ] Remove `/root/YAYPOKER-backup-20261216-0622` once the 2026-12-16 release is confirmed (it still
       holds old `webSocket/.env`, `bot/.env`).
