@@ -2,6 +2,14 @@
 
 Recent sessions only.
 
+## 2026-12-16 — Deployed 379b4b9 (audit follow-ups) + certificate PIN removal
+
+- `ship check` green 3/3 on the branch and on 379b4b9; pushed. Backup `/root/YAYPOKER-backup-20261216-0649`; `git archive` + rebuild `UP_EXIT=0`.
+- Smoke: `/health` healthy; `/`, `/es`, `/privacy`, `/es/privacy`, `/fonts/OFL-DMSans.txt` 200; `/Logs/certificates.json` 404; new policy text live (en/es); headers present; no `/app/.env`; `MAIL_*` set; two-client hand: 0 opponent cards before showDown, 3 `handUpdate` each.
+- Certificates (approved): backup `Logs/certificates.json.bak-20261216-pin` (same size), then `winnerSecret` removed from all 626 records after checking every stored `code` matched the PIN-derived code (0 mismatches). Verifiable via `/verify`: 453 before and after. Over HTTP the latest record (no PIN) verifies with its code and rejects a wrong one.
+- Found: 626 records but only 444 distinct tournament IDs; `/verify` checks only the latest record per ID, so older records of a reused ID never verify (pre-existing, TODO).
+- The `.bak-20261216-pin` file and both 2026-12-16 server backups still contain PINs / old `.env`: delete once the release is confirmed.
+
 ## 2026-12-16 — Second review follow-up (not deployed yet)
 
 - `disconnect_keeps_seat` AC-04 (failed once in an external `ship check` by 7 ms) now measures on the server: `turnStartedAt` unchanged after the reconnect, and the autofold fires 1,480–1,900 ms after the turn start (a restarted clock would be ~2,100 ms). Red when the reconnect restarts the clock.
