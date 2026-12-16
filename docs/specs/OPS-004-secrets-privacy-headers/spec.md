@@ -1,6 +1,6 @@
 # OPS-004 · Secrets out of images, honest privacy policy, security headers
 
-- **Level:** M (production configuration + secrets) · **Status:** implemented (pending deploy) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
+- **Level:** M (production configuration + secrets) · **Status:** deployed 2026-12-16 (1c7d935) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
 - **Repos:** webSocket, bot, client, root (compose, Caddyfile) · **Depends on:** — · **Flags:** —
 - **Gate:** nothing is implemented without explicit OK on §1, §4 and §5. Deploy, secret rotation and
   deleting server files each need their own explicit OK (AGENTS.md constitution 3).
@@ -127,3 +127,4 @@ old behaviour.
   client lint + tests, bot tests, client build) in 78 s.
 - Privacy policy text (en/es) rewritten: sections 1–5 and date; **to be reviewed by the human before merge**.
 - Not yet: deploy, AC-06 production smoke, decisions 1–2 (rotation, deleting server `.env` copies).
+- Deployed 2026-12-16 as 1c7d935; production smoke recorded in `progress.md`.

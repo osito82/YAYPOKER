@@ -1,6 +1,6 @@
 # GAM-004 · Hole cards stay hidden, the wheel is a straight, All-In is an action
 
-- **Level:** M (hand ranking + WebSocket message shapes) · **Status:** implemented (pending OPS-004 and deploy) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
+- **Level:** M (hand ranking + WebSocket message shapes) · **Status:** deployed 2026-12-16 (1c7d935) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
 - **Repos:** webSocket, client · **Depends on:** GAM-003 (reveal rules) · **Flags:** —
 - **Gate:** nothing is implemented without explicit OK on §1, §4 and the decisions in §5.
 - **Origin:** external audit of 2026-12-16, reproduced on branch `test/audit-repro`.
@@ -165,3 +165,4 @@ confirm in DevTools that no opponent card is in any frame before the showdown.
 - Fresh-context review (`/code-review medium`): no important findings.
 - `ship check` green once OPS-004 landed on the same branch (2026-12-16, 78 s).
 - Not yet: deploy, production smoke (T12).
+- Deployed 2026-12-16 as 1c7d935; production smoke recorded in `progress.md`.

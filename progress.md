@@ -2,6 +2,15 @@
 
 Recent sessions only.
 
+## 2026-12-16 — Deployed 1c7d935 (GAM-004 + OPS-004)
+
+- Merged `test/audit-repro` into `main` (`--no-ff`), `ship check` green on 1c7d935, pushed. Review finding fixed before merge (d0400cb: no hand for players not dealt in). `gameplay.test.js` T0007 flaked once under load in `ship check` (passes 3/3 alone; known timing issue).
+- Deploy with `yaypoker-deploy`: backup `/root/YAYPOKER-backup-20261216-0622`, `git archive`, rebuild `UP_EXIT=0`.
+- Smoke: `/health` healthy; `/`, `/es`, `/privacy`, `/es/privacy` 200; `/Logs/certificates.json` 404; fonts/textures served as `font/woff2`/`image/png`; no Google Fonts/textures hosts in the HTML; new policy text live (en/es); bundle has `handUpdate` and `confirm_all_in`.
+- OPS-004: no `/app/.env` in websocket/bot containers; `MAIL_*`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` set (names only checked); HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy (microphone=self) and CSP-Report-Only served; no `X-Powered-By`/`Server`.
+- GAM-004 production smoke: two WebSocket clients played a check-down hand on a private table (`SMOKE…`): 36 messages each before showDown, 0 opponent cards, 3 private `handUpdate` each, no `currentPrize` in `players[]`.
+- Pending (human): send one message through `/contact` to confirm mail; watch the first bot turn in `Logs/bot/`; check the browser console for CSP report-only violations before enforcing; rotate mail/Gemini/DeepSeek secrets and delete server `webSocket/.env`, `bot/.env` (separate OK); delete old `/root/YAYPOKER-backup-*` once confirmed.
+
 ## 2026-12-16 — OPS-004 implemented (branch `test/audit-repro`, not deployed)
 
 - `.dockerignore` in `webSocket/` and `bot/` (local image check: no `.env`, no `tests` in `/app`); `MAIL_*` passed by both compose files from the root `.env`; dev compose also gets DeepSeek vars.
