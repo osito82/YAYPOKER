@@ -42,7 +42,8 @@ class Communicator {
     if (!player) return {}
     const { id: playerId, name: playerName } = player
     const privateCards = player.getCards()
-    return { playerId, playerName, privateCards }
+    const currentHand = player.getOwnHand ? player.getOwnHand() : null
+    return { playerId, playerName, privateCards, currentHand }
   }
 
   msgBuilder(action, type, player, data) {

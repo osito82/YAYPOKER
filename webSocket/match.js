@@ -164,6 +164,7 @@ class Match extends EventEmitter {
   }
 
   initHand() {
+    this.players.forEach((p) => p.resetHand && p.resetHand())
     this.deck = Deck.shuffleDeck(Deck.cards)
     this.cardsDealer = []
     this.playersFold = []

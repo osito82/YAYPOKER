@@ -2,6 +2,15 @@
 
 Recent sessions only.
 
+## 2026-12-16 — GAM-004 implemented (branch `test/audit-repro`, not deployed)
+
+- GAM-004 and OPS-004 approved with the §5 recommendations (handUpdate message, two-step All-In, rotate secrets and delete server `webSocket/.env`/`bot/.env` after a good deploy, self-host fonts/texture, no HSTS preload).
+- Server: `currentPrize` out of `Player.toJson`; own hand via private `handUpdate` + `myPlayerInfo.currentHand`; reset in `initHand` and on fold; folded players carry no hand fields in `showDown`; payout always re-evaluates; wheel / steel wheel with `straightHigh`. `tests/pokerCore.test.js` now uses real cards.
+- Client: store reads `myInfo.currentHand`; `PlayerSidepanel` `currentPrize` fallbacks removed; All-In two-step (`game.confirm_all_in`), `canAllIn`; old test asserting the all-in bug replaced.
+- Evidence: webSocket `npx vitest run` 277 passed / 4 failed (all `tests/guards/deploy_secrets.test.js` = OPS-004, pending), `npx eslint .` clean; client 76 passed / 4 failed (`thirdPartyDisclosure` = OPS-004), `npx vite build` OK; bot 9 passed. Fresh-context `/code-review medium`: no important findings.
+- `ship check` stays red until OPS-004 lands; do not merge the branch before that.
+- Pre-existing lint warning: `client/src/pages/Contact.vue:209` unused `err` (fails `--max-warnings=0`).
+
 ## 2026-12-16 — Audit P0 reproduction tests and regression guards (branch `test/audit-repro`)
 
 - Audit P0 reproduction tests added on branch `test/audit-repro`. They are expected to FAIL until the fixes land; do not merge before GAM-004/OPS-004.

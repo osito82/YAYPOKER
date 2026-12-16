@@ -1,6 +1,6 @@
 # OPS-004 · Secrets out of images, honest privacy policy, security headers
 
-- **Level:** M (production configuration + secrets) · **Status:** draft — awaiting approval · **Owner:** Guillermo · **Created:** 2026-12-16
+- **Level:** M (production configuration + secrets) · **Status:** approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
 - **Repos:** webSocket, bot, client, root (compose, Caddyfile) · **Depends on:** — · **Flags:** —
 - **Gate:** nothing is implemented without explicit OK on §1, §4 and §5. Deploy, secret rotation and
   deleting server files each need their own explicit OK (AGENTS.md constitution 3).

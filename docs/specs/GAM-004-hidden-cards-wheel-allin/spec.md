@@ -1,6 +1,6 @@
 # GAM-004 · Hole cards stay hidden, the wheel is a straight, All-In is an action
 
-- **Level:** M (hand ranking + WebSocket message shapes) · **Status:** draft — awaiting approval · **Owner:** Guillermo · **Created:** 2026-12-16
+- **Level:** M (hand ranking + WebSocket message shapes) · **Status:** implemented (pending OPS-004 and deploy) · approved 2026-12-16 (Guillermo, with the §5 recommendations) · **Owner:** Guillermo · **Created:** 2026-12-16
 - **Repos:** webSocket, client · **Depends on:** GAM-003 (reveal rules) · **Flags:** —
 - **Gate:** nothing is implemented without explicit OK on §1, §4 and the decisions in §5.
 - **Origin:** external audit of 2026-12-16, reproduced on branch `test/audit-repro`.
@@ -154,3 +154,13 @@ Tests already written on `test/audit-repro` (red today, must turn green). New on
 One release (server and client together, because `players[].currentPrize` disappears). Deploy with the
 `yaypoker-deploy` skill after explicit OK; smoke: play one hand on production with two browsers and
 confirm in DevTools that no opponent card is in any frame before the showdown.
+
+## Evidence (2026-12-16)
+
+- Branch `test/audit-repro`. AC-04 was written first and failed (folded player's `7s` in `showDown`); AC-05 was written after the implementation.
+- webSocket `npx vitest run`: 277 passed, 4 failed — only `tests/guards/deploy_secrets.test.js` (OPS-004). `npx eslint .` clean.
+- client `npx vitest run`: 76 passed, 4 failed — only `thirdPartyDisclosure` (OPS-004). `npx vite build` OK.
+- bot `npx vitest run`: 9 passed.
+- Random showdowns (8,000 heads-up, 2,000 six-handed, 15,000 three-way) agree 100% with the reference evaluator.
+- Fresh-context review (`/code-review medium`): no important findings.
+- Not yet: `ship check` green (needs OPS-004), deploy, production smoke (T12).

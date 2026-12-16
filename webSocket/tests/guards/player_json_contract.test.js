@@ -6,7 +6,7 @@ const Communicator = require('../../communicator')
 // Adding a field to Player.toJson must be a conscious decision: update the
 // list below only after checking the new field can never carry cards.
 const PUBLIC_PLAYER_FIELDS = [
-  'chips', 'connected', 'currentBet', 'currentPrize', 'folded', 'handContribution',
+  'chips', 'connected', 'currentBet', 'folded', 'handContribution',
   'id', 'isAllIn', 'isBot', 'isSittingOut', 'isStarted', 'lastAction', 'name', 'playerNumber',
 ].sort()
 

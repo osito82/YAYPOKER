@@ -221,6 +221,11 @@ class WinnerCore {
       case 'straight':
       case 'straightFlush':
       case 'royalFlush': {
+        // Only the top card counts; the wheel's top card is the 5 (GAM-004 R-07)
+        if (bestHands.every((h) => h.straightHigh !== undefined)) {
+          const top = Math.max(...bestHands.map((h) => h.straightHigh))
+          return bestHands.filter((h) => h.straightHigh === top)
+        }
         return tieBreakerByNums(bestHands)
       }
 

@@ -86,6 +86,17 @@ export function useActionBar(props, emit) {
     return !(isIncrease && isLegalAmount && hasRange)
   })
 
+  // GAM-004 R-09/R-10: all-in commits the whole stack. Allowed whenever the
+  // player may bet or raise, or when the stack does not cover the call (a
+  // call for less). Not when the betting is not reopened and the stack is
+  // bigger than the call: the server would reject it.
+  const canAllIn = computed(() => {
+    if (!props.isMyTurn || props.balance <= 0) return false
+    if (props.options.includes('bet') || props.options.includes('raise')) return true
+    const tableHighestBet = pokerStore.getCurrentHighestBet || 0
+    return props.options.includes('call') && props.maxBet <= tableHighestBet
+  })
+
   const activePlayerName = computed(() => {
     const activeId = pokerStore.getActivePlayerId
     if (!activeId) return 'others'
@@ -132,6 +143,7 @@ export function useActionBar(props, emit) {
     templateSuffix,
     isSliderDisabled,
     isRaiseActionDisabled,
+    canAllIn,
     activePlayerName,
     responsive,
   }

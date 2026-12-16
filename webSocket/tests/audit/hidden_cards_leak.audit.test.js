@@ -157,4 +157,28 @@ describe('AUDIT P0-1 (integration): what an opponent receives over the wire', ()
       expect(prize?.prizeRank, `${p.name} still holds last hand's rank`).toBeUndefined()
     }
   }, 40000)
+  it('AC-04: a player who folded after the flop is not revealed in showDown', async () => {
+    const gameCode = 'AUDFLDSD_' + Math.random().toString(36).slice(2, 7)
+    const table = await seat(gameCode, ['Alice', 'Bob', 'Carl'], 7400)
+    const match = Torneo.getMatch(gameCode)
+    table.forEach((c) => (c.autoAct = 'checkcall'))
+    table[0].send({ action: 'startGame' })
+
+    // Once the flop is out, the next player asked to act folds instead
+    await table[0].waitFor((r) => r.message?.action === 'dealerHand-flop', 'flop', { timeout: 15000 })
+    const folderSeat = match.players.find((p) => p.id === match.activePlayerId) ||
+      match.players[0]
+    const folder = table.find((c) => c.name === folderSeat.name)
+    const holes = [...folderSeat.cards]
+    folder.autoAct = null
+    const mark = folder.mark()
+    await folder.waitMyTurn({ since: mark - 1, timeout: 8000 }).catch(() => {})
+    folder.send({ action: 'fold' })
+
+    const viewer = table.find((c) => c !== folder)
+    const show = await viewer.waitAction('showDown', { timeout: 20000 })
+    const entry = show.message.data.showDown.find((h) => h.name === folder.name)
+    const seen = JSON.stringify(entry ?? {})
+    for (const card of holes) expect(seen, `${folder.name}'s folded card ${card} revealed`).not.toContain(`"${card}"`)
+  }, 40000)
 })

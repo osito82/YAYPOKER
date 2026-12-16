@@ -53,6 +53,19 @@ class Player {
     return this.currentPrize
   }
 
+  // The player's own hand name/rank, for private messages only (GAM-004 R-02).
+  // Never part of toJson: even the hand name is hidden information.
+  getOwnHand = () => {
+    const prize = this.currentPrize
+    if (!prize || !prize.pokerHand) return null
+    return { pokerHand: prize.pokerHand, prizeRank: prize.prizeRank }
+  }
+
+  // Clears everything evaluated during the previous hand (GAM-004 R-03)
+  resetHand = () => {
+    this.currentPrize = {}
+  }
+
   getCards = () => {
     return this.cards
   }
@@ -100,6 +113,7 @@ class Player {
       // Never broadcast again, but kept for the hand history in the log
       if (this.cards.length) this.muckedCards = this.cards
       this.cards = []
+      this.currentPrize = {} // its best five holds the hole cards (GAM-004 R-04)
     } else {
       this.muckedCards = []
     }
@@ -165,7 +179,6 @@ class Player {
       connected: this.connected,
       lastAction: this.lastAction,
       playerNumber: this.playerNumber,
-      currentPrize: this.currentPrize,
       isBot: this.isBot,
       isSittingOut: this.isSittingOut,
     }

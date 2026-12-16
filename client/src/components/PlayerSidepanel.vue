@@ -295,10 +295,6 @@ const getPlayerCards = (player) => {
     return winner.privateCards
   if (winner && winner.cards && winner.cards.length > 0) return winner.cards
 
-  // 4. Fallback: check player.currentPrize
-  if (player.currentPrize?.cards && player.currentPrize.cards.length > 0)
-    return player.currentPrize.cards
-
   return []
 }
 
@@ -311,7 +307,6 @@ const getPlayerHandName = (player) => {
     )
     if (handData?.pokerHand) return handData.pokerHand
   }
-  if (player.currentPrize?.pokerHand) return player.currentPrize.pokerHand
   return ''
 }
 

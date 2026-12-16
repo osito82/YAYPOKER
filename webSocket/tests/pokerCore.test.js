@@ -1,142 +1,98 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import * as utils from '../utils'
+import { describe, it, expect } from 'vitest'
 import PokerCore from '../pokerCore'
 
-// Mock the utils module
-vi.mock('../utils', () => ({
-  cardsToSingleNumValsArray: vi.fn(),
-  numberToCard: vi.fn(),
-}))
+// Real card values, no mocks (GAM-004 T6): the old version mocked `utils`,
+// so it never noticed that A-2-3-4-5 was not a straight. The exhaustive
+// comparison against a reference evaluator lives in
+// tests/audit/hand_evaluation.audit.test.js.
+describe('PokerCore hand detection (real cards)', () => {
+  const hand = (cards) => PokerCore.betterHand([], cards)
 
-describe('PokerCore Hand Detection', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  // ----------------------
-  // 🔹 Royal Flush
-  // ----------------------
   it('detects a royal flush', () => {
-    const cards = ['10H', 'JH', 'QH', 'KH', 'AH']
-    vi.mocked(utils.cardsToSingleNumValsArray).mockReturnValue([
-      10, 11, 12, 13, 14,
-    ])
-    vi.mocked(utils.numberToCard).mockImplementation((n) => {
-      const map = { 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }
-      return map[n]
-    })
-
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['Th', 'Jh', 'Qh', 'Kh', 'Ah'])
     expect(result.pokerHand).toBe('royalFlush')
     expect(result.prizeRank).toBe(1)
   })
 
-  // ----------------------
-  // 🔹 Straight Flush
-  // ----------------------
   it('detects a straight flush', () => {
-    const cards = ['5H', '6H', '7H', '8H', '9H']
-    vi.mocked(utils.cardsToSingleNumValsArray).mockReturnValue([5, 6, 7, 8, 9])
-
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['5h', '6h', '7h', '8h', '9h'])
     expect(result.pokerHand).toBe('straightFlush')
     expect(result.prizeRank).toBe(2)
+    expect(result.straightHigh).toBe(9)
   })
 
-  // ----------------------
-  // 🔹 Four of a Kind
-  // ----------------------
+  it('detects the steel wheel (A-2-3-4-5 suited) as a 5-high straight flush', () => {
+    const result = hand(['Ad', '2d', '3d', '4d', '5d'])
+    expect(result.pokerHand).toBe('straightFlush')
+    expect(result.straightHigh).toBe(5)
+    expect(result.cards).toEqual(['5d', '4d', '3d', '2d', 'Ad'])
+  })
+
   it('detects four of a kind', () => {
-    const cards = ['9H', '9D', '9S', '9C', '2H']
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['9h', '9d', '9s', '9c', '2h'])
     expect(result.pokerHand).toBe('fourOfaKind')
     expect(result.show.length).toBe(4)
   })
 
-  // ----------------------
-  // 🔹 Full House
-  // ----------------------
-  it('detects full house', () => {
-    const cards = ['10H', '10D', '10S', '9C', '9D']
-    const result = PokerCore.betterHand([], cards)
-    expect(result.pokerHand).toBe('fullHouse')
+  it('detects a full house', () => {
+    expect(hand(['Th', 'Td', 'Ts', '9c', '9d']).pokerHand).toBe('fullHouse')
   })
 
-  // ----------------------
-  // 🔹 Flush
-  // ----------------------
-  it('detects flush', () => {
-    const cards = ['2H', '5H', '8H', 'JH', 'KH']
-    const result = PokerCore.betterHand([], cards)
+  it('detects a flush', () => {
+    const result = hand(['2h', '5h', '8h', 'Jh', 'Kh'])
     expect(result.pokerHand).toBe('flush')
     expect(result.prizeRank).toBe(5)
   })
 
-  // ----------------------
-  // 🔹 Straight
-  // ----------------------
-  it('detects straight', () => {
-    const cards = ['3H', '4D', '5S', '6C', '7H']
-    vi.mocked(utils.cardsToSingleNumValsArray).mockReturnValue([3, 4, 5, 6, 7])
-    const result = PokerCore.betterHand([], cards)
+  it('detects a straight', () => {
+    const result = hand(['3h', '4d', '5s', '6c', '7h'])
     expect(result.pokerHand).toBe('straight')
     expect(result.prizeRank).toBe(6)
+    expect(result.straightHigh).toBe(7)
   })
 
-  // ----------------------
-  // 🔹 Three of a Kind
-  // ----------------------
+  it('detects the wheel (A-2-3-4-5) as a 5-high straight', () => {
+    const result = hand(['As', '2d', '3c', '4h', '5c'])
+    expect(result.pokerHand).toBe('straight')
+    expect(result.straightHigh).toBe(5)
+  })
+
+  it('does not wrap around the ace (Q-K-A-2-3 is not a straight)', () => {
+    expect(hand(['Qs', 'Kd', 'Ac', '2h', '3c']).pokerHand).toBe('highCard')
+  })
+
+  it('prefers 2-3-4-5-6 over the wheel when both are in seven cards', () => {
+    const result = PokerCore.betterHand(['As', '2d', '3c', '4h', '9s'], ['5c', '6d'])
+    expect(result.pokerHand).toBe('straight')
+    expect(result.straightHigh).toBe(6)
+  })
+
   it('detects three of a kind', () => {
-    const cards = ['QH', 'QD', 'QS', '2C', '5H']
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['Qh', 'Qd', 'Qs', '2c', '5h'])
     expect(result.pokerHand).toBe('threeOfAKind')
     expect(result.show.length).toBe(3)
   })
 
-  // ----------------------
-  // 🔹 Two Pairs
-  // ----------------------
   it('detects two pairs', () => {
-    const cards = ['KH', 'KD', '5S', '5C', '2H']
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['Kh', 'Kd', '5s', '5c', '2h'])
     expect(result.pokerHand).toBe('twoPairs')
     expect(result.show.length).toBe(2)
   })
 
-  // ----------------------
-  // 🔹 One Pair
-  // ----------------------
   it('detects one pair', () => {
-    const cards = ['AH', 'AD', '7S', '3C', '2H']
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['Ah', 'Ad', '7s', '3c', '2h'])
     expect(result.pokerHand).toBe('pairs')
     expect(result.show.length).toBe(2)
   })
 
-  // ----------------------
-  // 🔹 High Card
-  // ----------------------
   it('detects high card', () => {
-    const cards = ['2H', '4D', '6S', '8C', 'KH']
-    vi.mocked(utils.cardsToSingleNumValsArray).mockReturnValue([2, 4, 6, 8, 13])
-    vi.mocked(utils.numberToCard).mockReturnValue('K')
-    const result = PokerCore.betterHand([], cards)
+    const result = hand(['2h', '4d', '6s', '8c', 'Kh'])
     expect(result.pokerHand).toBe('highCard')
-    expect(result.show).toBe('KH')
+    expect(result.show).toBe('Kh')
   })
 
-  // ----------------------
-  // 🔹 Multiple hands scenario
-  // ----------------------
-  it('chooses the best hand among all combinations', () => {
-    const dealerCards = ['10H', 'JH']
-    const playerCards = ['QH', 'KH', 'AH']
-    vi.mocked(utils.cardsToSingleNumValsArray).mockReturnValue([
-      10, 11, 12, 13, 14,
-    ])
-    vi.mocked(utils.numberToCard).mockReturnValue('A')
-
-    const result = PokerCore.betterHand(dealerCards, playerCards)
+  it('chooses the best hand among all seven-card combinations', () => {
+    const result = PokerCore.betterHand(['Th', 'Jh', '2c'], ['Qh', 'Kh', 'Ah', '2d'])
     expect(result.pokerHand).toBe('royalFlush')
     expect(result.prizeRank).toBe(1)
   })

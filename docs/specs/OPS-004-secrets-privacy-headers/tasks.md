@@ -1,6 +1,6 @@
 # OPS-004 · Tasks
 
-- [ ] Approval of spec §1, §4 and §5 decisions
+- [x] Approval of spec §1, §4 and §5 decisions
 - [ ] T1 `.dockerignore` for `webSocket/` and `bot/`
 - [ ] T2 `docker-compose-prod.yml`: `MAIL_*` from root `.env` for `websocket`
 - [ ] T3 `app.disable('x-powered-by')` + test (AC-05)

@@ -86,8 +86,9 @@ const detectStraightFlush = (cartas) => {
     return {
       pokerHand: 'straightFlush',
       prizeRank: 2,
-      show: cartas,
-      cards: cartas,
+      show: isStraight.cards,
+      cards: isStraight.cards,
+      straightHigh: isStraight.straightHigh,
     }
   } else {
     return false
@@ -146,23 +147,31 @@ function isArrayOrderedAndConsecutive(arr) {
   return true
 }
 
+const WHEEL = [2, 3, 4, 5, 14]
+
+// A straight is five consecutive values; the ace also plays low in the
+// wheel A-2-3-4-5, whose top card is the 5 (GAM-004 R-06/R-07).
+// `straightHigh` is the only value that ranks two straights.
 function detectStraight(cartas) {
   const realValues = cardsToSingleNumValsArray(cartas)
   const numerosOrdenados = realValues.slice().sort((a, b) => a - b)
-  let result
+  const isWheel = numerosOrdenados.every((v, i) => v === WHEEL[i])
 
-  if (isArrayOrderedAndConsecutive(numerosOrdenados)) {
-    result = {
-      pokerHand: 'straight',
-      prizeRank: 6,
-      show: cartas,
-      cards: cartas,
-    }
-  } else {
-    result = false
+  if (!isWheel && !isArrayOrderedAndConsecutive(numerosOrdenados)) return false
+
+  const straightHigh = isWheel ? 5 : numerosOrdenados[4]
+  const rank = (card) => {
+    const v = cardsToSingleNumValsArray([card])[0]
+    return isWheel && v === 14 ? 1 : v
   }
-
-  return result
+  const ordered = cartas.slice().sort((a, b) => rank(b) - rank(a))
+  return {
+    pokerHand: 'straight',
+    prizeRank: 6,
+    show: ordered,
+    cards: ordered,
+    straightHigh,
+  }
 }
 
 const detectHighCard = (cartas) => {
@@ -279,6 +288,13 @@ class PokerCore {
         if (tempHand) {
           if (tempHand.prizeRank < bestHand.prizeRank) {
             bestHand = tempHand
+          } else if (
+            tempHand.prizeRank === bestHand.prizeRank &&
+            tempHand.straightHigh !== undefined &&
+            bestHand.straightHigh !== undefined
+          ) {
+            // Straights rank by their top card only (the wheel's is the 5)
+            if (tempHand.straightHigh > bestHand.straightHigh) bestHand = tempHand
           } else if (tempHand.prizeRank === bestHand.prizeRank) {
             // Si tienen el mismo rank, comparar cual es mejor
             // Usamos sumArrayNumbers como heurística rápida para la mejor combinación de 5

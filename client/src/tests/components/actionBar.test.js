@@ -150,9 +150,11 @@ describe('ActionBar.vue', () => {
     expect(raiseBtn.element.disabled).toBe(false)
   })
 
-  it('allows Raise when it is an All-in situation (minBet === maxBet)', async () => {
+  // GAM-004 R-10: when the whole stack is the minimum raise the slider has no
+  // range, so Raise stays disabled and All-In is the way to commit the stack.
+  it('short stack (minBet === maxBet): Raise disabled, All-In sends allin', async () => {
     const wrapper = mount(ActionBar, {
-      props: { ...defaultProps, betAmount: 100, minBet: 100, maxBet: 100 },
+      props: { ...defaultProps, betAmount: 100, minBet: 100, maxBet: 100, balance: 100 },
       global: globalConfig,
     })
     await flushPromises()
@@ -160,8 +162,13 @@ describe('ActionBar.vue', () => {
     const raiseBtn = wrapper
       .findAll('button')
       .find((b) => b.text().includes('Raise'))
-    // Should be disabled because player has no other choice to raise
     expect(raiseBtn.element.disabled).toBe(true)
+
+    const allIn = wrapper.find('[id^="hud-allin-button-"]')
+    expect(allIn.element.disabled).toBe(false)
+    await allIn.trigger('click')
+    await allIn.trigger('click')
+    expect(wrapper.emitted().action.map((a) => a[0])).toEqual(['allin'])
   })
 
   it('emits action event when a button is clicked', async () => {

@@ -10,5 +10,5 @@ Families: **GAM** = game engine and rules · **UXP** = client experience and lay
 | OPS-001 | Server-issued session tokens | implemented | 2026-10-16 | Replaces PIN-as-session; depends on GAM-001 |
 | OPS-002 | Drop prerender, remove the test domain, clean server backups | implemented | 2026-10-16 | Level S |
 | OPS-003 | SEO: static HTML for public pages, Spanish URLs, rules and hand rankings | implemented | 2026-11-24 | Level M; build-time SSR, no Chromium. Addendum A: /join and /watch link previews, gzip |
-| GAM-004 | Hole cards stay hidden, wheel straight, All-In action | draft | 2026-12-16 | Level M; audit 2026-12-16, red tests on `test/audit-repro`; refines GAM-003 R-01 |
-| OPS-004 | Secrets out of images, honest privacy policy, security headers | draft | 2026-12-16 | Level M; `.env` baked in prod images; no consent banner (decision 2026-12-16) |
+| GAM-004 | Hole cards stay hidden, wheel straight, All-In action | implemented | 2026-12-16 | Level M; audit 2026-12-16, red tests on `test/audit-repro`; refines GAM-003 R-01 |
+| OPS-004 | Secrets out of images, honest privacy policy, security headers | approved | 2026-12-16 | Level M; `.env` baked in prod images; no consent banner (decision 2026-12-16) |
