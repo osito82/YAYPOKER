@@ -4,7 +4,7 @@ Pending work agreed with the product owner and known gaps, in one place. Specs h
 this list is the index. When something here is done, remove it (and record it in `progress.md`);
 when a new gap is found, add it with where it comes from.
 
-Last reviewed: 2026-10-16.
+Last reviewed: 2026-12-16.
 
 ## Next
 
@@ -26,8 +26,8 @@ Done in GAM-001..003, OPS-001..002 (see `docs/specs/INDEX.md`). Still open:
 - [ ] Dead-button rule when a player busts (GAM-002 non-goal).
 - [ ] PIN still travels in the `/play/:gameCode/:secretCode` URL; with OPS-001 it only recovers a
       disconnected seat (rate limited), but it could move out of the URL.
-- [ ] `winnerCertificate.js` stores the winner's PIN in plain text (`winnerSecret`) to recompute the
-      verification code; store only a hash/derived code instead (disclosed in the privacy policy).
+- [ ] Strip `winnerSecret` from the 626 legacy records in production `Logs/certificates.json` (all
+      have `code`, which is what `/verify` uses since 2026-12-16); production data change, needs OK.
 - [ ] CSP is report-only (OPS-004): check browser consoles for violations, then enforce it.
 - [ ] Remove `/root/YAYPOKER-backup-20261216-0622` once the 2026-12-16 release is confirmed (it still
       holds old `webSocket/.env`, `bot/.env`).

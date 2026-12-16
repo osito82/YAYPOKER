@@ -37,8 +37,9 @@ class WinnerCertificate {
       chipsWon: winner.amount,
       date: new Date().toISOString(),
       verified: true,
-      winnerSecret: winner.secretCode, // string, con ceros a la izquierda
-      code: code, // también string
+      // Only the code derived from the PIN is kept; the PIN itself is never
+      // stored (privacy policy, TODO 2026-12-16)
+      code: code, // string with leading zeros
     }
 
     this.saveCertificate(certificate)
@@ -57,9 +58,12 @@ class WinnerCertificate {
       }
     }
 
-    // Verificamos usando el algoritmo matemático
-    const expectedCode = this.generateMagicCode(torneoId, cert.winnerSecret)
-    if (providedCode === expectedCode || providedCode === cert.code) {
+    // New records keep only `code`; records written before 2026-12-16 may
+    // still hold `winnerSecret`, from which the same code is derived.
+    const expectedCode =
+      cert.code ||
+      (cert.winnerSecret ? this.generateMagicCode(torneoId, cert.winnerSecret) : null)
+    if (expectedCode && providedCode === expectedCode) {
       return {
         valid: true,
         certificate: {
