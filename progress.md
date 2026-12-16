@@ -2,6 +2,14 @@
 
 Recent sessions only.
 
+## 2026-12-16 — Follow-up after the 1c7d935 deploy (not deployed yet)
+
+- Server: `webSocket/.env` and `bot/.env` deleted from `/root/YAYPOKER` (compose did not reference them, containers only mount `Logs/`); `/health` stayed healthy. Copies remain in `/root/YAYPOKER-backup-20261216-0622`. Secret rotation is pending on the human (mail, Gemini, DeepSeek → server root `.env`).
+- Privacy policy (en/es): now states what local storage keeps (nickname, private-table PIN, per-table session token, language, theme), the server game logs (nicknames, actions, cards) and every certificate field (nickname, player ID, chips won, players, date, PIN, verification code; public page shows nickname, date, players).
+- Fonts: SIL OFL 1.1 license files (`OFL-BebasNeue.txt`, `OFL-DMMono.txt`, `OFL-DMSans.txt`) and a README in `client/public/fonts/`.
+- Tests: `MatchActions.showdownEvaluations()` extracted and covered (no-card player never competes; red with the filter removed); All-In short-stack test strict + timeout/blur/lost-turn cases; `gameplay.test.js` T0003/T0007 wait for the private turn prompt (a public `bettingCore-*` announcement let a player act before their turn → stalls under load); fold-leak audit test no longer flags the folder's own next-hand cards (false positive seen once), still red on a real leak.
+- Spec evidence sections rewritten to the final state; TODO: plain-text PIN in certificates, enforce CSP, remove the 2026-12-16 backup.
+
 ## 2026-12-16 — Deployed 1c7d935 (GAM-004 + OPS-004)
 
 - Merged `test/audit-repro` into `main` (`--no-ff`), `ship check` green on 1c7d935, pushed. Review finding fixed before merge (d0400cb: no hand for players not dealt in). `gameplay.test.js` T0007 flaked once under load in `ship check` (passes 3/3 alone; known timing issue).

@@ -133,14 +133,14 @@ No change; the passing tests stay as guards.
 
 ## 12 — Test plan / 13 — Acceptance criteria
 
-Tests already written on `test/audit-repro` (red today, must turn green). New ones are marked *new*.
+Tests written on `test/audit-repro` before the fix (all red at the time, green since 75ab850). *new* = added during implementation.
 
 | ID | Criterion | Test |
 |---|---|---|
 | AC-01 | `Player.toJson` has the reviewed field list and no card string | `tests/guards/player_json_contract.test.js` (field list updated: `currentPrize` removed) |
 | AC-02 | No opponent card reaches a client before runout/showDown, random 3-player hands | `tests/guards/hidden_cards_fuzz.test.js` |
 | AC-03 | Check-down and fold-win: no leak; new hand starts with no evaluated prize | `tests/audit/hidden_cards_leak.audit.test.js` |
-| AC-04 | A player who folded after the flop is not revealed in `showDown` | *new* in `hidden_cards_leak.audit.test.js` (written red first) |
+| AC-04 | A player who folded after the flop is not revealed in `showDown` | `hidden_cards_leak.audit.test.js` (seen red first) |
 | AC-05 | Own hand name arrives privately on each street and after a reconnect | *new* `tests/hand_update.test.js` |
 | AC-06 | Wheel and steel wheel ranked; 6-high beats the wheel; random showdowns match the reference | `tests/audit/hand_evaluation.audit.test.js` |
 | AC-07 | `pokerCore` unit tests run with real values | `tests/pokerCore.test.js` (mock removed) |
@@ -157,12 +157,13 @@ confirm in DevTools that no opponent card is in any frame before the showdown.
 
 ## Evidence (2026-12-16)
 
-- Branch `test/audit-repro`. AC-04 was written first and failed (folded player's `7s` in `showDown`); AC-05 was written after the implementation.
-- webSocket `npx vitest run`: 277 passed, 4 failed — only `tests/guards/deploy_secrets.test.js` (OPS-004). `npx eslint .` clean.
-- client `npx vitest run`: 76 passed, 4 failed — only `thirdPartyDisclosure` (OPS-004). `npx vite build` OK.
-- bot `npx vitest run`: 9 passed.
-- Random showdowns (8,000 heads-up, 2,000 six-handed, 15,000 three-way) agree 100% with the reference evaluator.
-- Fresh-context review (`/code-review medium`): no important findings.
-- `ship check` green once OPS-004 landed on the same branch (2026-12-16, 78 s).
-- Not yet: deploy, production smoke (T12).
-- Deployed 2026-12-16 as 1c7d935; production smoke recorded in `progress.md`.
+- Implemented in 75ab850 and d0400cb, merged as 1c7d935, deployed 2026-12-16 (smoke in `progress.md`:
+  two WebSocket clients, 0 opponent cards before showDown, 3 private `handUpdate` each).
+- Red first: the audit tests and AC-04 failed before the fix; AC-05 was written after the implementation.
+- Random showdowns (8,000 heads-up, 2,000 six-handed, 15,000 three-way) agree 100% with the reference
+  evaluator; `tests/pokerCore.test.js` uses real cards.
+- Fresh-context review (`/code-review medium`): first pass no findings; second pass found that players
+  seated mid-hand got a board-only hand → fixed in d0400cb with `tests/not_dealt_in.test.js`.
+- Follow-up (2026-12-16, after deploy): `showdownEvaluations()` extracted and covered (a no-card player
+  never competes; shown red with the filter removed); All-In short-stack test made strict (`['allin']`
+  only) plus timeout, blur and lost-turn cases.

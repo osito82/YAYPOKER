@@ -29,6 +29,9 @@ vi.mock('../../store/responsiveStore', () => ({
     get screenSize() {
       return state.screenSize
     },
+    get templateSuffix() {
+      return 'Template' + state.screenSize.charAt(0).toUpperCase() + state.screenSize.slice(1)
+    },
   })),
 }))
 vi.mock('../../components/Card.vue', () => ({ default: { template: '<div>Card</div>' } }))
@@ -130,18 +133,55 @@ describe('AUDIT P0-3: All-In is a real action', () => {
       expect(w.find(`#hud-allin-button-${suffix(size)}`).element.disabled).toBe(false)
     })
 
-    it(`[${size}] short stack (maxBet === minBet) can still go all-in`, async () => {
+    it(`[${size}] short stack (maxBet === minBet) goes all-in through All-In, not Raise`, async () => {
       // Facing a bet of 40 with 100 behind: the legal raise is the whole stack.
       state.highestBet = 40
       const w = await mountBar(size, { betAmount: 100, minBet: 100, maxBet: 100, balance: 100 })
-      await w.find(`#hud-allin-button-${suffix(size)}`).trigger('click')
-      await w.find(`#hud-allin-button-${suffix(size)}`).trigger('click')
-      await flushPromises()
       const raise = w.find(`#hud-raise-bet-button-${suffix(size)}`)
-      if (raise.exists() && isClickable(raise.element)) await raise.trigger('click')
-      const actions = (w.emitted('action') || []).map((a) => a[0])
-      const committed = actions.some((a) => ['allin', 'raise', 'bet'].includes(a))
-      expect(committed, `no way to commit the stack; actions=${JSON.stringify(actions)}`).toBe(true)
+      expect(raise.element.disabled, 'Raise has no range to choose from').toBe(true)
+      const allIn = w.find(`#hud-allin-button-${suffix(size)}`)
+      expect(allIn.element.disabled).toBe(false)
+      await allIn.trigger('click')
+      await allIn.trigger('click')
+      expect((w.emitted('action') || []).map((a) => a[0])).toEqual(['allin'])
+    })
+
+    it(`[${size}] the All-In confirmation expires after 4 s`, async () => {
+      vi.useFakeTimers()
+      try {
+        const w = await mountBar(size, {})
+        const btn = w.find(`#hud-allin-button-${suffix(size)}`)
+        await btn.trigger('click')
+        vi.advanceTimersByTime(3900)
+        await w.vm.$nextTick()
+        expect(btn.text()).toBe('game.confirm_all_in')
+        vi.advanceTimersByTime(200)
+        await w.vm.$nextTick()
+        expect(btn.text()).toBe('game.all_in')
+        await btn.trigger('click')
+        expect(w.emitted('action')).toBeUndefined()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it(`[${size}] leaving the All-In button (blur) disarms it`, async () => {
+      const w = await mountBar(size, {})
+      const btn = w.find(`#hud-allin-button-${suffix(size)}`)
+      await btn.trigger('click')
+      await btn.trigger('blur')
+      expect(btn.text()).toBe('game.all_in')
+      await btn.trigger('click')
+      expect(w.emitted('action')).toBeUndefined()
+    })
+
+    it(`[${size}] losing the turn disarms All-In`, async () => {
+      const w = await mountBar(size, {})
+      const btn = w.find(`#hud-allin-button-${suffix(size)}`)
+      await btn.trigger('click')
+      await w.setProps({ isMyTurn: false })
+      await w.setProps({ isMyTurn: true })
+      expect(btn.text()).toBe('game.all_in')
     })
   }
 })

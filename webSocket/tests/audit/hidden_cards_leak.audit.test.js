@@ -130,7 +130,14 @@ describe('AUDIT P0-1 (integration): what an opponent receives over the wire', ()
     await folder.waitAction('gameRestarted', { since: mf, timeout: 10000 }).catch(() => {})
     await sleep(800)
 
-    const seen = leaks(folder, holes[bettor.name])
+    // In the next hand the deck is reshuffled: the folder may be dealt one of
+    // those cards as their own, so after gameRestarted only the public
+    // player list counts (where a stale prize would leak).
+    const restart = firstIndex(folder, (r) => r.message?.action === 'gameRestarted')
+    const seen = [
+      ...leaks(folder, holes[bettor.name], 0, restart),
+      ...leaks(folder, holes[bettor.name], restart).filter((l) => l.path.startsWith('.message.players')),
+    ]
     console.log(`[AUDIT leak fold] ${folder.name} saw ${bettor.name}'s cards in:`, JSON.stringify(seen.slice(0, 5)))
     expect(seen).toEqual([])
   }, 40000)

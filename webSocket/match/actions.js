@@ -686,22 +686,7 @@ class MatchActions {
     // only win from each opponent up to the amount that opponent could match;
     // any unmatched portion of a bet is returned to its owner and can never
     // be won by the opponents.
-    const dealerCards = this.dealer.getDealerCards()
-    const showdownEvaluations = this.match.players
-      .filter((p) => !p.folded && p.cards?.length > 0)
-      .map((p) => {
-        // Always from the final board, never a stored value (GAM-004 R-05)
-        let prize = PokerCore.betterHand(dealerCards, p.cards)
-        if (!prize) prize = { prizeRank: 10, pokerHand: 'High Card' }
-        return {
-          ...prize,
-          name: p.name,
-          playerId: p.id,
-          gameId: p.gameId,
-          playerCards: p.cards,
-          folded: false,
-        }
-      })
+    const showdownEvaluations = this.showdownEvaluations()
 
     const { payouts, earned, returned, layerSummaries } = distributePot(
       this.dealer.calculatePots(),
@@ -1147,6 +1132,27 @@ class MatchActions {
     Socket.broadcastToTorneo(this.match.torneoId, this.communicator.getMsg())
     this.match.comms.sendOdds()
     this.emitter.emit('CONTINUE', thisSocket, TIMEOUTS.standard)
+  }
+
+  // Hands that compete for the pot: dealt in and not folded, always evaluated
+  // from the final board (GAM-004 R-05). A player seated mid-hand holds no
+  // cards and never competes.
+  showdownEvaluations = () => {
+    const dealerCards = this.dealer.getDealerCards()
+    return this.match.players
+      .filter((p) => !p.folded && p.cards?.length > 0)
+      .map((p) => {
+        let prize = PokerCore.betterHand(dealerCards, p.cards)
+        if (!prize) prize = { prizeRank: 10, pokerHand: 'High Card' }
+        return {
+          ...prize,
+          name: p.name,
+          playerId: p.id,
+          gameId: p.gameId,
+          playerCards: p.cards,
+          folded: false,
+        }
+      })
   }
 
   checkPrizes = (thisSocket) => {
