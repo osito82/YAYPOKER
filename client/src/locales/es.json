@@ -134,7 +134,8 @@
     "phase_flop": "Flop",
     "phase_turn": "Turn",
     "phase_river": "River",
-    "phase_showdown": "Showdown"
+    "phase_showdown": "Showdown",
+    "voice_spectator": "Los espectadores no pueden hablar; únete a la mesa para usar la voz"
   },
   "winner": {
     "wins": "¡Gana!",

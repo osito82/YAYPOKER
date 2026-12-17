@@ -555,8 +555,16 @@ class MatchActions {
       p.setLastAction(`${type} $${amount}`)
       posts.push({ playerId: p.id, name: p.name, type, amount, isAllIn: p.isAllIn })
     }
-    postBlind(seats[0], this.match.smallBlind, 'SB')
-    postBlind(seats[1], this.match.bigBlind, 'BB')
+    // The next hand's blinds rotate from this order (GAM-006)
+    this.match.lastHandOrder = [...this.match.players]
+    // Dead small blind (GAM-006): the previous big blind busted, so this hand
+    // only the big blind is posted and it sits at index 0
+    if (this.match.deadSmallBlind && seats.length > 2) {
+      postBlind(seats[0], this.match.bigBlind, 'BB')
+    } else {
+      postBlind(seats[0], this.match.smallBlind, 'SB')
+      postBlind(seats[1], this.match.bigBlind, 'BB')
+    }
 
     this.dealer.setCurrentHighestBet(
       Math.max(...seats.map((p) => p.getCurrentBet())),
@@ -985,7 +993,7 @@ class MatchActions {
       lastIdx !== -1
         ? (lastIdx + 1) % n
         : bettingFor === 'firstBetting'
-          ? n === 2 ? 0 : 2 % n
+          ? n === 2 ? 0 : (this.match.deadSmallBlind ? 1 : 2) % n
           : n === 2 ? 1 : 0
     const sorted = [...seats.slice(start), ...seats.slice(0, start)]
 

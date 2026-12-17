@@ -220,7 +220,14 @@ const { connectSocket, disconnectSocket, sendMessage, hasConnected } =
 const { isRecording, startRecording, stopRecording, addToQueue } =
   useVoice(sendMessage)
 
-provide('voice', { isRecording, startRecording, stopRecording })
+// Spectators cannot talk: the server only relays voice from seated players
+const canTalk = !props.isGuest
+provide('voice', {
+  isRecording,
+  canTalk,
+  startRecording: canTalk ? startRecording : () => {},
+  stopRecording,
+})
 
 watch(
   () => pokerStore.lastVoiceMessage,
