@@ -2,6 +2,11 @@
 
 Recent sessions only.
 
+## 2026-12-17 — Deployed fe6f59f (GAM-006 + spectator mic)
+
+- Merged and pushed fe6f59f. No live tournaments. Backup `/root/YAYPOKER-backup-20261217-0544`; `git archive` + rebuild `UP_EXIT=0`.
+- Smoke: `/health` healthy, home 200, `/Logs/certificates.json` 404, fresh `startTime`, 6 security headers, no `.env` in images, `MAIL_*` set, served bundle has the spectator mic text, `deadSmallBlind` present on the server. Production hand `SMOKEN0VBE` reached showdown with no leaks; 0 SMOKE certificates, 0 errors in the websocket log.
+
 ## 2026-12-17 — GAM-006: dead button (nobody skips the big blind)
 
 - Production table `5F6BC-79ADE`: the user thought it had disconnected; the tournament had simply ended (EL GRAN PATRIARCA won h5, all hands and pots correct, 0 errors) and everyone left. The log showed the TODO blinds bug live: ori (big blind of h4) busted and in h5 shai posted the small blind, skipping the big blind.
