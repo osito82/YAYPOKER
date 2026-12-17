@@ -8,6 +8,7 @@ const Socket = require('./sockets')
 const Communicator = require('./communicator')
 
 const { generateUniqueId } = require('./utils')
+const { nextHandOrder } = require('./seating')
 const {
   TIMEOUTS,
   GAME_RULES,
@@ -60,6 +61,8 @@ class Match extends EventEmitter {
     this.activePlayerId = null // Track who is expected to act
     this.waitingForNextRound = false
     this.awaitingManualNextRound = false // true only after a tournament winner
+    this.deadSmallBlind = false // GAM-006: this hand has no small blind (seating.js)
+    this.lastHandOrder = [] // GAM-006: seat order of the last hand dealt
     this.idleAllSittingOut = false // no hand is dealt while everyone sits out
     this.idleNoHumans = false // no hand is dealt while no human is connected
     this.isRunout = false
@@ -473,6 +476,8 @@ class Match extends EventEmitter {
         )
         this.players.length = 0
         this.players.push(...remainingPlayers)
+        this.deadSmallBlind = false
+        this.lastHandOrder = []
 
         this.handCount = 0
         this.currentHandId = `${GAME_RULES.HAND_ID_PREFIX}0`
@@ -543,11 +548,22 @@ class Match extends EventEmitter {
         dealerCards: this.cardsDealer,
       })
 
-    this.players.push(this.players.shift())
-
-    const activePlayers = this.players.filter((p) => p.chips > 0 && !p.left)
+    // Dead button (GAM-006): the big blind moves one live seat and is never
+    // skipped; if the last big blind busted, no small blind is posted
+    // Rotate from the order the last hand was dealt in (seats released between
+    // hands are already gone from `players`); newcomers sit down last.
+    const stillSeated = new Set(this.players)
+    const isLive = (p) => stillSeated.has(p) && p.chips > 0 && !p.left
+    const lastOrder = this.lastHandOrder.length ? this.lastHandOrder : this.players
+    const { order, deadSmallBlind } = nextHandOrder(
+      lastOrder,
+      isLive,
+      this.deadSmallBlind,
+    )
+    const newcomers = this.players.filter((p) => !lastOrder.includes(p) && isLive(p))
+    this.deadSmallBlind = deadSmallBlind && order.length + newcomers.length > 2
     this.players.length = 0
-    this.players.push(...activePlayers)
+    this.players.push(...order, ...newcomers)
 
     this.initHand()
 

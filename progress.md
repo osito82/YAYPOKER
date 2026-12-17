@@ -2,6 +2,13 @@
 
 Recent sessions only.
 
+## 2026-12-17 — GAM-006: dead button (nobody skips the big blind)
+
+- Production table `5F6BC-79ADE`: the user thought it had disconnected; the tournament had simply ended (EL GRAN PATRIARCA won h5, all hands and pots correct, 0 errors) and everyone left. The log showed the TODO blinds bug live: ori (big blind of h4) busted and in h5 shai posted the small blind, skipping the big blind.
+- Simulation vs. the TDA dead-button rule: the old rotation is right when SB, button or others bust and wrong whenever the big blind busts. Option A (TDA) approved.
+- `webSocket/seating.js` `nextHandOrder`; `Match.restartMatch`, `postBlinds` (dead small blind) and the pre-flop first actor use it. Tests: `tests/seating.test.js` (incl. property test vs. a TDA model, 20,000 tournaments) and `tests/blinds_after_bust.test.js` (replays `5F6BC-79ADE` over real WebSocket games). Red before, green after. Also fixed: rotating after a public table freed the big blind's seat between hands (AC-05).
+- Watch mode: the mic button is disabled for spectators (tooltip explains why) and never records; the server already dropped spectator voice. `client/src/tests/components/voiceButton.test.js`.
+
 ## 2026-12-16 — Deployed a89b106 (GAM-005)
 
 - `ship check` green 3/3 on the branch and on a89b106; pushed. Backup `/root/YAYPOKER-backup-20261216-0722`; `git archive` + rebuild `UP_EXIT=0`.

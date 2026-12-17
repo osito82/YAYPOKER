@@ -105,16 +105,21 @@
       </svg>
     </button>
 
-    <!-- VOICE BUTTON (ALWAYS PRESENT) -->
+    <!-- VOICE BUTTON (ALWAYS PRESENT; disabled for spectators) -->
     <button
       :id="`hud-voice-button-${templateSuffix}`"
-      @mousedown="voice?.startRecording"
-      @mouseup="voice?.stopRecording"
-      @mouseleave="voice?.stopRecording"
-      @touchstart.prevent="voice?.startRecording"
-      @touchend.prevent="voice?.stopRecording"
-      class="btn-voice w-11 lg:w-13 flex items-center justify-center rounded-xl transition-all duration-150 active:scale-90"
+      :disabled="!canTalk"
+      :title="canTalk ? $t('game.voice_label') : $t('game.voice_spectator')"
+      :aria-label="canTalk ? $t('game.voice_label') : $t('game.voice_spectator')"
+      @mousedown="canTalk && voice?.startRecording()"
+      @mouseup="canTalk && voice?.stopRecording()"
+      @mouseleave="canTalk && voice?.stopRecording()"
+      @touchstart.prevent="canTalk && voice?.startRecording()"
+      @touchend.prevent="canTalk && voice?.stopRecording()"
+      class="btn-voice w-11 lg:w-13 flex items-center justify-center rounded-xl transition-all duration-150"
       :class="{
+        'active:scale-90': canTalk,
+        'opacity-40 cursor-not-allowed': !canTalk,
         'animate-pulse bg-red-500/20 border-red-500/50':
           voice?.isRecording.value,
       }"
@@ -122,7 +127,13 @@
       <svg
         xmlns="http://www.w3.org/2000/svg"
         class="h-5 w-5"
-        :class="voice?.isRecording.value ? 'text-red-500' : 'text-amber-500'"
+        :class="
+          voice?.isRecording.value
+            ? 'text-red-500'
+            : canTalk
+              ? 'text-amber-500'
+              : 'text-gray-400'
+        "
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -157,6 +168,8 @@ const templateSuffix = computed(() => responsive.templateSuffix)
 const pressedAction = ref(null)
 
 const voice = inject('voice', null)
+// Spectators (watch mode) cannot talk; without a voice provider nobody can
+const canTalk = computed(() => !!voice && voice.canTalk !== false)
 
 const emit = defineEmits(['action'])
 

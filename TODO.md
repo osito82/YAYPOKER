@@ -4,18 +4,12 @@ Pending work agreed with the product owner and known gaps, in one place. Specs h
 this list is the index. When something here is done, remove it (and record it in `progress.md`);
 when a new gap is found, add it with where it comes from.
 
-Last reviewed: 2026-12-16.
+Last reviewed: 2026-12-17.
 
 ## Next
 
 - [ ] **Rotate the VPS root password and disable password login** (SSH key auth works since 2026-10-16) — `DEPLOYMENT.md` (gitignored, never
       committed) stores it in plain text. Disable root password login afterwards.
-- [ ] **Blinds and button when a player busts** (GAM-002 non-goal; confirmed by the external rules audit
-      of 2026-12-16). `Match.restartMatch` rotates with `players.push(players.shift())` and drops busted
-      players afterwards: if the big blind busts, the next player becomes small blind and **skips the big
-      blind**; if the small blind busts, the same player keeps the button. Production logs: 28 times a
-      3+ player table lost a player. Needs a small spec (dead button vs. moving button, BB never skipped)
-      and tests for SB / BB / button busting and for the drop to heads-up.
 - [ ] **Node ≥ 22 locally** — the harness CLI (`ship check`) refuses Node 20.19; Dockerfiles also use
       `node:20-alpine`.
 
